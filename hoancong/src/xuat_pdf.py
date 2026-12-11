@@ -930,14 +930,17 @@ def giu_khoi_ky(ws, S):
     trang, tieu_de, k = chia_trang(ws, S)
     khoi = [r for r in rows if r >= bd]
     o = [i for i, p in enumerate(trang) if any(r in p for r in khoi)]
-    if len(o) <= 1: return None
+    co = lambda r: any(ws.cell(r, c).value not in (None, '') for c in S.cols)   # dong trong (cach dong) khong tinh
+    mo_coi = (len(o) == 1 and o[0] > 0 and tieu_de and bd > max(tieu_de)     # trang ky chi co tieu de bang lap + khoi ky
+              and not [r for r in trang[o[0]] if r < bd and r not in tieu_de and co(r)])
+    if len(o) <= 1 and not mo_coi: return None
     ah = kho_giay(ws, S)[7] / k
     cao = sum(S.rh[r] for r in khoi) + (sum(S.rh[r] for r in tieu_de) if tieu_de and bd > max(tieu_de) else 0)
     if cao > ah: return None                       # khoi ky dai hon 1 trang: khong the giu tron
     keo = bd
-    if tieu_de and bd > max(tieu_de):              # trang ky co tieu de bang lap -> keo theo toi da 3 dong cuoi bang
+    if tieu_de and bd > max(tieu_de):              # trang ky co tieu de bang lap -> keo theo it nhat 2 dong CO CHU cuoi bang
         truoc_ = [r for r in rows if max(tieu_de) < r < bd and S.rh[r] > 0]
-        while truoc_ and len([r for r in rows if keo <= r < bd]) < 3:
+        while truoc_ and len([r for r in rows if keo <= r < bd and co(r)]) < 2:
             r0 = truoc_.pop()
             if cao + S.rh[r0] > ah: break
             cao += S.rh[r0]; keo = r0
@@ -1246,7 +1249,7 @@ def xuat(src, out, thu_muc_font, log=print):
     try:
         import anh_mini; anh_mini.cai()                  # tren trinh duyet: giu anh de ve logo
     except Exception: pass
-    wb = openpyxl.load_workbook(src, rich_text=True, keep_links=False)   # bo lien ket ngoai (doc rat cham, khong can de ve)
+    wb = src if isinstance(src, openpyxl.Workbook) else openpyxl.load_workbook(src, rich_text=True, keep_links=False)   # nhan san Workbook: bo luot doc lai
     ev = TinhCongThuc(wb); ev.tinh_het(); pdf = PDF(thu_muc_font); theme = _theme(wb); mdw = _mdw(wb, pdf)
     trang = []; canh = []
     for ws in wb.worksheets:

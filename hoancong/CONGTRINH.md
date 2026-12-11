@@ -98,3 +98,33 @@ NÊN (nhận): "Đã lưu hh:mm", báo xung đột 2 tab; ô ngày `type=date`, 
 ## Nhật ký duyệt
 - 12/12/2026 — Chốt UI: chuyên gia UX chọn B + phần A, C như mục 10.
 - 12/12/2026 — Chốt 1 (tiêu chí): chuyên gia nghiệp vụ xây dựng **DUYỆT CÓ ĐIỀU KIỆN** (6 bắt buộc: thêm BB nghiệm thu vật liệu/thiết bị đầu vào Điều 14.6; người ký Điều 24.6 gồm thiết kế, ≤5 cột; BB hoàn thành đủ điểm a–i; đổi tên "Văn bản đề nghị nghiệm thu", ghi "Mẫu tham khảo"; diện kiểm tra dẫn Điều 25.1 a+b, không theo cấp; tiêu chí 1 rõ 31 + 11, dẫn VBHN) — **đã áp**. Chuyên gia kỹ thuật **DUYỆT CÓ ĐIỀU KIỆN** (9 bắt buộc: mẫu JSON + schema dùng chung; danh sách kiểm từ nguyên văn, test trên file xuất + đột biến; cú pháp trường + bộ lọc; ép chuỗi, giới hạn hàm; chiều cao dòng; schema dữ liệu có version/uuid/sao chép bên ký; mẫu riêng dạng phần chỉnh; nhập .xls/công thức/ô gộp/chọn sheet; dữ liệu thật ngoài repo) — **đã áp**; góp ý NÊN (tách ct.js, kiểm font, tên sheet, persist, BroadcastChannel, IDB v2, tiêu chí đo được, khoá worker) — **nhận hết**.
+- **12/12/2026 — Chốt 2 — chuyên gia nghiệp vụ QLCL công trình:** DUYỆT CÓ ĐIỀU KIỆN. Đã áp 10 điểm bắt buộc:
+  - ngày, số văn bản riêng từng đợt/lô;
+  - văn bản đề nghị nghiệm thu có số riêng, kính gửi chủ đầu tư, có "Nơi nhận";
+  - trích yếu NĐ 207 đúng, bỏ lặp "Quyết định số";
+  - căn cứ BB nghiệm thu công việc thêm văn bản đề nghị, BB nghiệm thu vật liệu, nhật ký thi công; thêm nhà thầu phụ (Đ22.5.c); ô người ký trống thì chặn tạo hồ sơ;
+  - BB hoàn thành: tách 4 điều kiện Đ24.1 a–d, câu PCCC phải ghi căn cứ, có tồn tại thì bắt buộc ghi "nghiệm thu có điều kiện" + phạm vi sử dụng + thời hạn khắc phục, đối tượng nghiệm thu ghi rõ quy mô, đoạn thêm không được đặt sau chữ ký;
+  - bảng khối lượng nới cột (hết "###"), thêm chủ đầu tư ký;
+  - III.1/III.12 danh sách rỗng thì tự ghi "Không áp dụng";
+  - thêm biểu Danh mục bản vẽ hoàn công; khung tên dùng Mẫu dấu 2 khi có nhà thầu phụ;
+  - PL X mặc định bản sao, danh mục PL VII thêm cột "Bản điện tử";
+  - thống nhất lý do III.14/X.10; I.7 bắt buộc ghi điều khoản miễn giấy phép.
+
+  Nhận các góp ý NÊN: III.10 mặc định đính kèm; cảnh báo mục đính kèm chưa ghi số/ngày; bìa ghi gói thầu và hợp đồng; tách bảo hành thiết bị. Chưa làm: thêm đơn vị quản lý vận hành vào thành phần BB Đ24 (QĐ 109/2026 chưa xác minh).
+- **12/12/2026 — Chốt 2 — chuyên gia QA (vòng 1):** KHÔNG DUYỆT (B1–B9). Đã sửa:
+  - **B1 hiệu năng:** 500 dòng × 10 đợt từ 71 s xuống 5,6 s trên trình duyệt. Cách làm:
+    - gộp ô không kiểm trùng;
+    - dùng lại kiểu ô;
+    - định dạng in trên Workbook trong bộ nhớ;
+    - kiểm tra và dựng file chỉ một lần;
+    - PDF vẽ thẳng từ Workbook.
+  - **B2:** khoá worker chéo giữa các tab (`ctBusy`, `HC.ban`).
+  - **B3:** gộp `ct_ds` từ IndexedDB khi lưu; công trình đã xoá không sống lại; báo xung đột khi 2 tab ghi cùng lúc (`ghi_boi`).
+  - **B4:** dòng thêm tay được giữ khi nhập lại dự toán; dòng sẽ mất phải hỏi trước.
+  - **B5:** chọn cột dự toán theo độ rộng thật, tối đa 60 cột.
+  - **B6:** "+ Đoạn văn" chỉ thêm vào mẫu riêng khi bấm Lưu.
+  - **B7:** khối 🔒 phải giữ phần nhãn theo luật; kiểm cả ở giao diện lẫn lõi.
+  - **B8:** không còn trang chỉ có tiêu đề bảng lặp + khối ký (kéo theo ≥2 dòng cuối bảng).
+  - **B9:** chống tràn ngang; vùng chạm ≥44px.
+
+  Test: `test_ct` 77/77, Playwright 29/29, kịch bản QA `qa1`/`qa2` hết LỖI.

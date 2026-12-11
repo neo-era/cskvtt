@@ -191,11 +191,11 @@ T('ngày đề nghị sau ngày nghiệm thu → lỗi chặn', any('đề ngh�
 print('4. Mẫu riêng (phần chỉnh trên mẫu gốc)')
 cb = []
 mau_ht = [m for m in MAU['mau'] if m['id'] == 'bb_nt_hoan_thanh'][0]
-k = D.ap_mau_rieng(mau_ht, {'base': 'bb_nt_hoan_thanh@1', 'an': ['dd', 'can_cu'], 'sua': {'e': '7. Kết luận: Đồng ý.', 'a': ''},
+k = D.ap_mau_rieng(mau_ht, {'base': 'bb_nt_hoan_thanh@1', 'an': ['dd', 'can_cu'], 'sua': {'e': '7. Kết luận nghiệm thu: Đồng ý.', 'a': ''},
                             'them': [{'id': 'x1', 'chu': 'Ghi chú thêm'}], 'thu_tu': ['quoc_hieu', 'tieu_de', 'x1']}, cb)
 idk = [x['id'] for x in k]
 T('ẩn khối bắt buộc (PCCC, căn cứ) → không ẩn được, có cảnh báo', 'dd' in idk and 'can_cu' in idk and any('không ẩn được' in c for c in cb), cb)
-T('sửa khối bắt buộc thành rỗng → giữ chữ gốc; sửa chữ thường → áp', [x for x in k if x['id'] == 'a'][0]['chu'].startswith('1. Tên hạng mục') and [x for x in k if x['id'] == 'e'][0]['chu'] == '7. Kết luận: Đồng ý.')
+T('sửa khối bắt buộc thành rỗng → giữ chữ gốc; sửa chữ thường → áp', [x for x in k if x['id'] == 'a'][0]['chu'].startswith('1. Tên hạng mục') and [x for x in k if x['id'] == 'e'][0]['chu'] == '7. Kết luận nghiệm thu: Đồng ý.')
 T('thêm khối đoạn văn đúng vị trí', idk.index('x1') == 2, idk[:4])
 cb = []
 k = D.ap_mau_rieng(mau_ht, {'base': 'bb_nt_hoan_thanh@1', 'thu_tu': ['chu_ky', 'quoc_hieu']}, cb)
@@ -203,6 +203,30 @@ T('đổi thứ tự khối bắt buộc (chữ ký lên đầu) → giữ thứ
 cb = []
 D.ap_mau_rieng(mau_ht, {'base': 'bb_nt_hoan_thanh@0', 'thu_tu': ['khoi_cu']}, cb)
 T('mẫu riêng làm trên bản gốc cũ / khối không còn → báo', any('bản' in c for c in cb) and any('không còn' in c for c in cb), cb)
+
+cb = []
+k = D.ap_mau_rieng(mau_ht, {'base': 'bb_nt_hoan_thanh@3', 'sua': {'dd': 'x', 'e': '7. Kết luận nghiệm thu: Đồng ý nghiệm thu.'}}, cb)
+T('sửa khối 🔒 làm mất nhãn theo luật (PCCC → "x") → giữ chữ gốc + cảnh báo; sửa phần nội dung vẫn được', [x for x in k if x['id'] == 'dd'][0]['chu'].startswith('6. Đánh giá sự phù hợp') and any('phần chữ theo luật' in c for c in cb) and [x for x in k if x['id'] == 'e'][0]['chu'] == '7. Kết luận nghiệm thu: Đồng ý nghiệm thu.', cb)
+
+print('4b. Bộ lớn: hiệu năng + khối ký')
+import time, ct_web
+d = mau_ct(); d['kl'] = [{'id': 'b%03d' % i, 'stt': str(i), 'noi_dung': 'Lắp đặt đèn LED %dW kèm cần đèn và dây lên đèn tuyến số %d' % (100 + i, i), 'dv': 'bộ', 'kl_tk': i + 0.5, 'kl_tt': None} for i in range(1, 501)]
+d['dot'] = [{'id': 'd%d' % j, 'ngay': '2026-10-%02d' % (j + 1), 'ten_cong_viec': 'Đợt %d' % j, 'dia_diem': 'Tuyến', 'gio_bat_dau': '8 giờ', 'gio_ket_thuc': '10 giờ', 'ket_luan': 'Đạt.',
+             'dong': {'b%03d' % i: i + 0.5 for i in range(j * 50 + 1, j * 50 + 51)}} for j in range(10)]
+with tempfile.TemporaryDirectory() as td:
+    ct_web.OUT = td; t0 = time.time(); r = json.loads(ct_web.chay('dung', json.dumps({'d': d}))); t1 = time.time()
+    import xuat_pdf, pdfplumber
+    xuat_pdf.xuat(os.path.join(td, 'ho_so.xlsx'), os.path.join(td, 'b.pdf'), FONTS, log=lambda *a: None); t2 = time.time()
+    print('    dựng + định dạng %.1f s, PDF %.1f s' % (t1 - t0, t2 - t1))
+    T('500 dòng × 10 đợt: dựng + PDF < 15 s trên máy (trình duyệt chậm ~2×, tiêu chí 30 s)', r['ok'] and t2 - t0 < 15, round(t2 - t0, 1))
+    mo = []
+    for i, p in enumerate(pdfplumber.open(os.path.join(td, 'b.pdf')).pages):
+        tx = p.extract_text() or ''
+        if 'ĐẠI DIỆN' in tx:
+            bd = tx.split('ĐẠI DIỆN')[0]
+            than = [l for l in bd.split('\n') if l.strip() and not l.startswith(('STT', 'Phụ lục'))]
+            if not than: mo.append(i + 1)
+    T('không trang nào chỉ có tiêu đề bảng lặp + khối ký (kéo theo dòng cuối bảng)', not mo, mo)
 
 print('5. Kiểm tra trước khi tạo')
 d = mau_ct(); d['ben']['giam_sat']['nguoi_nt'] = ''; d['ben']['giam_sat']['dai_dien'] = ''
@@ -257,6 +281,9 @@ with tempfile.TemporaryDirectory() as td:
     cu = copy.deepcopy(rows); cu[2]['kl_tt'] = 42
     moi = DT.ghep_lai(cu, DT.nhap(luoi, g['cot'], g['dong_dau']))
     T('nhập lại dự toán giữ mã dòng cũ và KL thực tế đã sửa → đợt nghiệm thu không hỏng', [x['id'] for x in moi] == [x['id'] for x in cu] and moi[2]['kl_tt'] == 42)
+    cu2 = copy.deepcopy(cu) + [{'id': 'tay001', 'nguon': 'tay', 'stt': '9', 'noi_dung': 'Dòng thêm tay', 'dv': 'cái', 'kl_tk': 2, 'kl_tt': None}]
+    moi2 = DT.ghep_lai(cu2, DT.nhap(luoi, g['cot'], g['dong_dau']))
+    T('nhập lại dự toán giữ dòng thêm tay (không có trong file)', moi2[-1]['id'] == 'tay001' and len(moi2) == len(cu) + 1)
     subprocess.run(['soffice', '--headless', '--convert-to', 'xls', '--outdir', td, f], capture_output=True, timeout=120)
     fx = os.path.join(td, 'dt.xls')
     if os.path.exists(fx):

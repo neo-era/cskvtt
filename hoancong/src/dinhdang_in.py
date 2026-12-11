@@ -180,7 +180,7 @@ def chu_do_thanh_den(wb):
 
 def fmt(src,out):
     print('@@Định dạng in')
-    wb=openpyxl.load_workbook(src); log=[]
+    wb=src if isinstance(src,openpyxl.Workbook) else openpyxl.load_workbook(src); log=[]   # nhan san Workbook: bo luot doc lai (o gop nhieu rat cham)
     nl=nhan_gach_duoi(wb); KY=[]; THU=[]; CHAM=[]; DO_DEN=chu_do_thanh_den(wb)          # dinh dang nhan TRUOC khi do chieu cao dong (chu dam rong hon)
     import xuat_pdf as XP, anh_mini; anh_mini.cai()      # giu anh (logo) khi chay tren trinh duyet
     EV=XP.TinhCongThuc(wb); EV.tinh_het(); DO=XP.PDF(None); TH=XP._theme(wb); MDW=XP._mdw(wb,DO)

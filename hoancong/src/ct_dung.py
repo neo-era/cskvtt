@@ -3,6 +3,8 @@
 Moi bieu mau = 1 sheet; bieu mau theo dot/lo -> 1 sheet moi dot/lo. Chu nguoi dung luon ghi dang chuoi."""
 import copy, json, os, re
 import openpyxl
+from openpyxl.worksheet.merge import MergedCellRange
+from openpyxl.cell.cell import MergedCell
 from openpyxl.styles import Alignment, Border, Font, Side
 from openpyxl.utils import get_column_letter as L
 import ct_model as M, ct_truong as TR
@@ -20,6 +22,16 @@ def doc_mau():
 
 
 # ---------------- mau rieng (phan chinh tren mau goc) ----------------
+def nhan_bat_buoc(chu):
+    """Phan nhan theo luat cua khoi khoa: chu truoc dau ':' moi dong (bo truong {…}) -> phai giu khi sua."""
+    out = []
+    for ln in str(chu or '').split('\n'):
+        if ':' in ln:
+            n = re.sub(r'\{[^}]*\}', '', ln.split(':', 1)[0]).strip()
+            if len(n) > 3: out.append(n)
+    return out
+
+
 def ap_mau_rieng(mau, rieng, canh_bao):
     """mau goc + {'base','an','thu_tu','sua','them'} -> danh sach khoi. Khoi khoa: khong an, khong sua thanh rong,
     giu thu tu tuong doi giua cac khoi khoa."""
@@ -51,7 +63,9 @@ def ap_mau_rieng(mau, rieng, canh_bao):
             else: continue
         s = (rieng.get('sua') or {}).get(i)
         if s is not None and 'chu' in k:
+            mat = [x for x in nhan_bat_buoc(k['chu']) if x not in str(s)] if k.get('khoa') else []
             if k.get('khoa') and not str(s).strip(): canh_bao.append('%s: khối bắt buộc "%s" không để trống được — giữ chữ gốc' % (ten, i))
+            elif mat: canh_bao.append('%s: khối bắt buộc "%s" phải giữ phần chữ theo luật ("%s") — giữ chữ gốc' % (ten, i, mat[0]))
             else: k['chu'] = str(s)
         out.append(k)
     ky = next((j for j, k in enumerate(out) if k['loai'] == 'chu_ky'), None)
@@ -76,16 +90,31 @@ class Ve:
 
     def o(self, r, c1, c2, v, dam=False, nghieng=False, gach=False, can='trai', co=CO, vien=False, wrap=True, so=False):
         ws = self.ws
-        if c2 > c1: ws.merge_cells(start_row=r, start_column=c1, end_row=r, end_column=c2)
+        if c2 > c1:                                  # gop o nhanh: khong kiem trung (O(n^2) voi hang nghin o gop) — ta khong bao gio gop trung
+            ws.merged_cells.ranges.add(MergedCellRange(ws, '%s%d:%s%d' % (L(c1), r, L(c2), r)))
+            for c in range(c1 + 1, c2 + 1): ws._cells[(r, c)] = MergedCell(ws, r, c)
         x = ws.cell(r, c1)
-        if so and isinstance(v, (int, float)): x.value = v; x.number_format = '#,##0.000'
+        laso = so and isinstance(v, (int, float))
+        if laso: x.value = v
         else:
             x.value = None if v is None else str(v)
             if isinstance(x.value, str): x.data_type = 's'          # chu bat dau '=' khong thanh cong thuc
-        x.font = Font(name=FONT, size=co, bold=dam, italic=nghieng, underline='single' if gach else None)
-        x.alignment = Alignment(horizontal={'trai': 'left', 'giua': 'center', 'phai': 'right'}[can], vertical='center' if vien else 'top', wrap_text=wrap)
-        if vien:
-            for c in range(c1, c2 + 1): ws.cell(r, c).border = VIEN
+        # kieu o dung lai (StyleArray) theo bo tham so: tranh bam/hash style hang tram nghin lan (cham tren trinh duyet)
+        kc = ws.parent.__dict__.setdefault('_ct_kieu', {})
+        key = (dam, nghieng, gach, can, co, vien, wrap, laso)
+        st = kc.get(key)
+        if st is None:
+            x.font = Font(name=FONT, size=co, bold=dam, italic=nghieng, underline='single' if gach else None)
+            x.alignment = Alignment(horizontal={'trai': 'left', 'giua': 'center', 'phai': 'right'}[can], vertical='center' if vien else 'top', wrap_text=wrap)
+            if vien: x.border = VIEN
+            if laso: x.number_format = '#,##0.000'
+            kc[key] = copy.copy(x._style)
+        else: x._style = copy.copy(st)
+        if vien and c2 > c1:
+            sv = kc.get('vien')
+            if sv is None:
+                m = ws._cells[(r, c1 + 1)]; m.border = VIEN; kc['vien'] = sv = copy.copy(m._style)
+            for c in range(c1 + 1, c2 + 1): ws._cells[(r, c)]._style = copy.copy(sv)
         return x
 
     def dong(self, chu, **kw):
@@ -241,7 +270,7 @@ def bieu_mau_can_lap(d):
     return can
 
 
-def kiem_tra(d):
+def kiem_tra(d, giu_wb=False):
     """Truoc khi tao: loi chan + canh bao + truong thieu (chay nhu dung that nhung khong luu)."""
     loi = M.kiem_ngay(d)
     for so, st in d['danh_muc'].items():
@@ -262,11 +291,13 @@ def kiem_tra(d):
     if chua: canh.append('Danh mục: %d mục đính kèm chưa ghi số, ngày văn bản (%s)' % (len(chua), ', '.join(chua)))
     if 'danh_muc_bv' in bieu_mau_can_lap(d) and not d.get('ban_ve'): canh.append('Chưa nhập danh mục bản vẽ hoàn công (mục 5)')
     thieu = []
-    dung(d, None, thieu=thieu, canh_bao=canh)
+    wb, _ = dung(d, 'wb', thieu=thieu, canh_bao=canh)
     g = _gom(thieu)
     ky = [t for t in g if re.match(r'ben\.\w+\.(dai_dien|chuc_vu|nguoi_nt|chuc_vu_nt|giam_sat_truong|chi_huy_truong|chu_nhiem_tk|ten)$', t['truong'])]
     if ky: loi.append('Người ký: còn %d ô trống (tên đơn vị, người ký, chức vụ) — điền đủ trước khi tạo (xem danh sách bên dưới)' % len(ky))
-    return {'loi': loi, 'canh_bao': canh, 'thieu': g}
+    r = {'loi': loi, 'canh_bao': canh, 'thieu': g}
+    if giu_wb: r['_wb'] = wb
+    return r
 
 
 def _gom(thieu):
@@ -330,6 +361,7 @@ def dung(d, out, thieu=None, canh_bao=None):
         else:
             so += 1
             ve_mau(wb, mau, khoi(mid), dict(base), 'BIA' if mid == 'bia' else '%02d-%s' % (so, mau['id']), thieu, da)
+    if out == 'wb': return wb, {'sheet': wb.sheetnames, 'thieu': _gom(thieu), 'canh_bao': canh_bao}
     if out:
         wb.save(out)
     return {'sheet': wb.sheetnames, 'thieu': _gom(thieu), 'canh_bao': canh_bao}

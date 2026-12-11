@@ -525,13 +525,13 @@ function tuDienPhuong() {
 }
 document.getElementById('quan').addEventListener('input', tuDienPhuong);
 tuDienPhuong();
-const BUILD = '3.0.0-fb593e';   // doi moi lan cap nhat ma src/ (pylibs.zip?v=BUILD) -> trinh duyet buoc phai tai ban moi
+const BUILD = '3.0.0-126d71';   // doi moi lan cap nhat ma src/ (pylibs.zip?v=BUILD) -> trinh duyet buoc phai tai ban moi
 const CHECKS_NEW = ['Quy đổi phường theo tủ','Khối lượng QLVH','Kế hoạch quý (biên bản số 5)','Bảng hạng mục bảo dưỡng','Bảo dưỡng: chi tiết khớp tổng hợp','Căn cứ pháp lý giữ nguyên','Không còn nội dung của kỳ/quận mẫu','Định dạng in'];
 const CHECKS_ADD = ['Phát sinh ngoài KH: chi tiết (BB13) khớp tổng hợp (BB12)','Phát sinh ngoài KH: phường theo tủ','Định dạng in'];
 const ST_PS = 'Ghi phát sinh ngoài KH (12, 13)', ST_IN = 'Định dạng in';
 const STAGES_NEW = ['Đọc bảng tra tủ → phường','Đọc biên bản PDF (bước lâu nhất)','Mở file mẫu','Ghi QLVH (2, 3, 8)','Ghi bảo dưỡng (6)','Ghi chi tiết Mẫu 4','Ghi chi tiết Mẫu 7','Đổi địa bàn, kỳ, số hiệu','Lưu file',ST_PS,ST_IN];
 let STAGES = STAGES_NEW;
-let pdfDang = false, scBusy = false, scFiles = [], scRes = [];
+let pdfDang = false, scBusy = false, scFiles = [], scRes = [], ctBusy = false;   // ctBusy: tab Cong trinh dang dung worker
 let pdfFiles = [], mauRec = null, masterRec = null, ready = false, busy = false, result = null, mode = 'new', hsFile = null;
 // ---- IndexedDB: nho file mau + bang tra tren may (khong gui di dau) ----
 const IDB = {
@@ -649,10 +649,10 @@ function renderFiles() {
   updateRun();
 }
 function updateRun() {
-  $('run').disabled = !(ready && (mode === 'add' ? !!hsFile : pdfFiles.length) && mauRec && masterRec && !busy && !pdfDang && !scBusy);
-  $('scRun').disabled = !(ready && scFiles.length && masterRec && !busy && !pdfDang && !scBusy);
+  $('run').disabled = !(ready && (mode === 'add' ? !!hsFile : pdfFiles.length) && mauRec && masterRec && !busy && !pdfDang && !scBusy && !ctBusy);
+  $('scRun').disabled = !(ready && scFiles.length && masterRec && !busy && !pdfDang && !scBusy && !ctBusy);
   $('kyBo').disabled = $('kyGiu').disabled = scBusy;              // khong doi che do giua luc dang chuyen
-  if (!pdfDang) $('savePdf').disabled = scBusy;
+  if (!pdfDang) $('savePdf').disabled = scBusy || ctBusy;
   if (!scBusy && !scRes.length) { if (ready) scState(masterRec ? 'ok' : '', masterRec ? (scFiles.length ? 'Sẵn sàng' : 'Chọn file báo cáo sự cố') : 'Chọn bảng tra tủ → phường'); }
 }
 function setMode(m) {
@@ -871,8 +871,8 @@ out
 import os, json, traceback
 os.environ['HC_FONT_TAI'] = '1'; os.environ['HC_FONT_BO'] = BO; os.chdir('/app')
 try:
-    import xuat_pdf
-    R = xuat_pdf.xuat('/work/ct/ho_so.xlsx', '/work/ct/ho_so.pdf', '/app/fonts')
+    import xuat_pdf, ct_web
+    R = xuat_pdf.xuat(ct_web._BANG.get('wb') or '/work/ct/ho_so.xlsx', '/work/ct/ho_so.pdf', '/app/fonts')   # dung Workbook vua dung (khong doc lai file)
     out = json.dumps({'ok': True, 'trang': R['trang'], 'canh_bao': R['canh_bao'], 'giay': R['giay']}, ensure_ascii=False)
 except xuat_pdf.ThieuFont as e:
     out = json.dumps({'ok': False, 'font': str(e)})
@@ -1048,8 +1048,9 @@ $('save').addEventListener('click', () => {
   $('fname').textContent = 'Đã tải: ' + result.fname;
 });
 // ---------------- Công trình: nạp ct.css + ct.js khi mở tab lần đầu ----------------
-let ctNap = false, ctBusy = false;
-window.HC = {worker, ready: () => ready, IDB, NK: {them: (...a) => NK.them(...a)}, BUILD, khoa: (on) => { ctBusy = on; }};
+let ctNap = false;
+window.HC = {worker, ready: () => ready, IDB, NK: {them: (...a) => NK.them(...a)}, BUILD, khoa: (on) => { ctBusy = on; updateRun(); njUpd(); $('nhoXuat').disabled = on; },
+  ban: () => busy || pdfDang || scBusy || njBan()};      // tab khac dang dung worker -> tab Cong trinh khoa nut Tao
 function napCT() {
   if (ctNap) return; ctNap = true;
   const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'ct.css?v=' + BUILD; document.head.append(l);
@@ -1081,7 +1082,7 @@ let njLuot = 0, njTtDang = false, njTran = {n: 12, x: 3}, njDmTen = '', njFile =
 const NJ_TICK = [['tot', 'Tốt'], ['binh_thuong', 'Bình thường'], ['kem', 'Kém']];
 const NJ_TOADO = {lat: 10.7769, lon: 106.7009};          // TP.HCM (trung tam)
 window.__nj = () => ({njRows, njBusy, njTtDang, njDm: njDm && {n: njDm.n, ten: njDm.ten}, njGiuKy, njTran});
-const njBan = () => njBusy || njTtDang;
+const njBan = () => njBusy || njTtDang || ctBusy;
 const njCanXem = () => njRows.some(x => x.vuot || (x.thieu && x.thieu.length) || (x.thieu_o && x.thieu_o.length) || (x.doc_loi && x.doc_loi.length));
 function njState(st, t) { $('njDot').className = 'dot ' + st; $('njText').textContent = t; }
 function njErr(t) { $('njErr').hidden = !t; $('njErr').textContent = t || ''; }
@@ -1383,7 +1384,7 @@ function renderNho() {
     td.append(b); tr.append(td); tb.append(tr);
   });
 }
-$('nhoXuat').addEventListener('click', () => { if (!ready) return; $('nhoXuat').disabled = true; worker.postMessage({type: 'xuat_nho', nho: scNho}); });
+$('nhoXuat').addEventListener('click', () => { if (!ready || ctBusy) return; $('nhoXuat').disabled = true; worker.postMessage({type: 'xuat_nho', nho: scNho}); });
 function renderScRes() {
   const box = $('scFiles'); box.textContent = '';
   let n = 0, d = 0, x = 0;

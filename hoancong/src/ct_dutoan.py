@@ -141,4 +141,7 @@ def ghep_lai(cu, moi):
         if idx.get(k):
             o = idx[k].pop(0); x['id'] = o['id']
             if o.get('kl_tt') is not None: x['kl_tt'] = o['kl_tt']
-    return moi
+            o['_khop'] = True
+    tay = [dict((k, v) for k, v in x.items() if k != '_khop') for x in cu if x.get('nguon') == 'tay' and not x.get('_khop')]
+    for x in cu: x.pop('_khop', None)
+    return moi + tay                                   # dong nhap tay khong co trong file: giu lai o cuoi

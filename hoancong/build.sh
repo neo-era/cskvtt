@@ -4,7 +4,7 @@
 set -e; cd "$(dirname "$0")"; rm -rf src/__pycache__
 V="$(tr -d ' \n' < VERSION)"
 QP="$(cd src && python3 -c 'import json,quan_phuong as q;print(json.dumps(q.QUAN_PHUONG,ensure_ascii=False,separators=(",",":")))')"; TQ="$(cd src && python3 -c 'import json,quan_phuong as q;print(json.dumps(q.TEN_QUAN,separators=(",",":")))')"; rm -rf src/__pycache__
-B="$V-$(cat src/*.py src/*.json | sha1sum | cut -c1-6)"
+B="$V-$(cat src/*.py src/*.json ct.js ct.css | sha1sum | cut -c1-6)"
 printf '%s\n' "$B" > src/build.txt
 rm -f py/pylibs.zip.tmp; cp py/pylibs.zip py/pylibs.zip.tmp
 (cd src && zip -q -j ../py/pylibs.zip.tmp *.py *.json build.txt) && mv py/pylibs.zip.tmp py/pylibs.zip

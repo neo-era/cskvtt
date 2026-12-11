@@ -2,7 +2,7 @@
 #vCT{display:block;max-width:1180px}
 #vCT[hidden]{display:none}
 .ct-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
-.ct-top select{min-width:0;flex:1 1 260px;max-width:460px}
+.ct-top select{min-width:0;flex:1 1 260px;max-width:460px;min-height:44px}
 .ct-top .luu{font-size:.8rem;color:var(--muted);margin-left:auto}
 .ct-xd{background:var(--bad-soft);color:var(--bad);border:1px solid var(--bad);border-radius:var(--r);padding:10px 12px;margin-bottom:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .ct-wrap{display:grid;grid-template-columns:270px minmax(0,1fr);gap:16px;align-items:start}
@@ -72,8 +72,11 @@ fieldset.ct-fs legend{font-weight:700;font-size:.9rem;padding:0 6px}
 .ct-khoi{list-style:none;margin:0;padding:0}
 .ct-khoi li{display:flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:8px;padding:4px 4px 4px 10px;margin-bottom:6px;background:var(--panel);font-size:.85rem}
 .ct-khoi li.an{opacity:.55}.ct-khoi li.chon{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
-.ct-khoi li .ten{flex:1;min-width:0;cursor:pointer;padding:8px 0}
+.ct-khoi li .ten{flex:1;min-width:0;cursor:pointer;padding:8px 0;min-height:44px;display:flex;align-items:center;overflow-wrap:anywhere}
 .ct-khoi li .lk{font-size:.7rem;color:var(--muted);white-space:nowrap}
+.ct-tbl td input[type=checkbox]{width:22px;height:22px;min-height:0;margin:11px}
+.ct-tbl td:has(>input[type=checkbox]){min-width:44px;height:44px}
+.ct-side .ten{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .ct-khoi li button{border:0;background:none;color:var(--ink);min-width:44px;min-height:44px;border-radius:6px;cursor:pointer;font-size:1rem}
 .ct-khoi li button:disabled{opacity:.3;cursor:not-allowed}
 .ct-khoi li button:hover:not(:disabled){background:var(--bg)}
@@ -109,6 +112,13 @@ fieldset.ct-fs legend{font-weight:700;font-size:.9rem;padding:0 6px}
   .ct-grid{grid-template-columns:1fr}.ct-dm{grid-template-columns:1fr}.ct-dm .s{padding-top:0}.ct-dm .t{padding-top:0}.ct-dm .x{grid-column:1;grid-template-columns:1fr}
   .ct-tbl table{min-width:0}.ct-tbl thead{display:none}.ct-tbl tr{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--line);padding:6px}
   .ct-tbl td{border:0;padding:2px}.ct-tbl td.w{grid-column:1/-1}.ct-tbl td[data-l]::before{content:attr(data-l);display:block;font-size:.7rem;color:var(--muted)}
+  .ct-xemdt table{min-width:max-content}.ct-xemdt thead{display:table-header-group}.ct-xemdt tr{display:table-row;padding:0}.ct-xemdt td{display:table-cell;border-bottom:1px solid var(--line);padding:4px 6px;white-space:nowrap}
+  .ct-khoi li{flex-wrap:wrap;padding-left:8px}.ct-khoi li .ten{flex:1 1 100%}.ct-khoi li .lk{flex:1 1 auto}
+  .ct-mau,.ct-mau>*{min-width:0}
+
 }
 @media (orientation:landscape) and (max-height:520px){.ct-side{position:static}.ct-xemw{position:static}}
 @media (prefers-reduced-motion:no-preference){.ct-nav button,.ct-khoi li{transition:background .15s,box-shadow .15s}}
+
+/* Cham tay / man ngang thap: o tick bang >=44px */
+@media (max-width:560px),(max-height:520px),(pointer:coarse){.ct-tbl td input[type=checkbox]{width:44px;height:44px;margin:0}}

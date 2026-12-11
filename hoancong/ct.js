@@ -17,6 +17,7 @@
   const TEN_TT = {app: 'App lập', dinh_kem: 'Đính kèm', khong: 'Không'};
   const S = {init: null, d: null, ds: [], muc: 'dm', loc: '', kiem: null, mauChon: '', khoiChon: '', dotXem: 0, xem: null, dt: null, cho: {}, luu: 0, ban: false, rev0: 0};
   let seq = 0, tKiem = 0, tLuu = 0;
+  const TAB = Math.random().toString(36).slice(2, 10);       // ma tab nay: nhan biet ban ghi cua tab khac cung rev
   const bc = ('BroadcastChannel' in window) ? new BroadcastChannel('hc-ct') : null;
 
   // ---------- worker ----------
@@ -36,30 +37,45 @@
   async function luuNgay() {
     const d = S.d; if (!d) return;
     const tren = await HC.IDB.get('ct:' + d.id);
+    if (S.daXoa || (!tren && S.rev0 > 0)) { S.daXoa = true; S.xungDot = true; veXungDot(); return; }   // da xoa o tab khac: khong ghi song lai
     if (tren && tren.rev > S.rev0) { S.xungDot = true; veXungDot(); return; }
-    d.rev = (d.rev || 0) + 1; S.rev0 = d.rev;
+    d.rev = (d.rev || 0) + 1; S.rev0 = d.rev; d.ghi_boi = TAB;
     await HC.IDB.set('ct:' + d.id, d);
-    const i = S.ds.findIndex(x => x.id === d.id); const meta = {id: d.id, ten: d.cong_trinh.ten || d.ten || '(chưa đặt tên)', t: Date.now()};
-    if (i < 0) S.ds.unshift(meta); else S.ds[i] = meta;
-    await HC.IDB.set('ct_ds', S.ds);
+    const lai = await HC.IDB.get('ct:' + d.id);                // 2 tab ghi gan nhu cung luc: ai bi ghi de thi bao xung dot
+    if (lai && lai.ghi_boi !== TAB) { S.xungDot = true; veXungDot(); return; }
+    const meta = {id: d.id, ten: d.cong_trinh.ten || d.ten || '(chưa đặt tên)', t: Date.now()};
+    const ds = (await HC.IDB.get('ct_ds')) || [];         // doc lai danh sach that (tab khac co the vua them/xoa) roi gop
+    const i = ds.findIndex(x => x.id === d.id); if (i < 0) ds.unshift(meta); else ds[i] = meta;
+    S.ds = ds; await HC.IDB.set('ct_ds', ds);
+    if (i < 0) veChon();
     const tt = $('ctTen'); if (tt) tt.textContent = meta.ten; const so = document.querySelector('#ctChon option[value="' + d.id + '"]'); if (so) so.textContent = meta.ten;
     S.luu = Date.now(); const L = $('ctLuu'); if (L) L.textContent = 'Đã lưu ' + new Date(S.luu).toLocaleTimeString('vi-VN', {hour: '2-digit', minute: '2-digit'});
-    if (bc) bc.postMessage({id: d.id, rev: d.rev});
+    if (bc) bc.postMessage({id: d.id, rev: d.rev, ds: i < 0, tab: TAB});
+  }
+  function veChon() {
+    const sel = $('ctChon'); if (!sel) return; const v = sel.value; sel.textContent = '';
+    S.ds.forEach(x => sel.append(el('option', {value: x.id, text: x.ten}))); sel.value = S.d ? S.d.id : v;
   }
   function doi() { clearTimeout(tLuu); tLuu = setTimeout(luuNgay, 400); clearTimeout(tKiem); tKiem = setTimeout(kiem, 900); }
-  if (bc) bc.onmessage = (e) => { if (S.d && e.data.id === S.d.id && e.data.rev > S.rev0) { S.xungDot = true; veXungDot(); } };
+  if (bc) bc.onmessage = async (e) => {
+    if (e.data.ds || e.data.xoa) { S.ds = (await HC.IDB.get('ct_ds')) || []; veChon(); }
+    if (S.d && e.data.xoa === S.d.id) { S.daXoa = true; S.xungDot = true; veXungDot(); return; }
+    if (S.d && e.data.id === S.d.id && e.data.tab !== TAB && e.data.rev >= S.rev0) { S.xungDot = true; veXungDot(); }   // >=: cung rev ma tab khac ghi
+  };
   function veXungDot() {
     const b = $('ctXd'); if (!b) return; b.hidden = !S.xungDot;
+    const t = b.querySelector('.xd-t'); if (t) t.textContent = S.daXoa ? 'Công trình này đã bị xoá ở tab/cửa sổ khác. Thay đổi ở đây không được lưu — bấm "Xuất JSON" nếu cần giữ lại.' : 'Công trình này vừa được sửa ở tab/cửa sổ khác. Thay đổi ở đây tạm dừng lưu để không ghi đè.';
+    const n = b.querySelector('button'); if (n) n.hidden = !!S.daXoa;
   }
   async function moCT(id) {
     const d = await HC.IDB.get('ct:' + id); if (!d) return;
     const r = nhanJS(await goi('nap', {chuoi: JSON.stringify(d)}));       // nang cap file cu
-    S.d = r.d; S.rev0 = S.d.rev || 0; S.xungDot = false; await HC.IDB.set('ct_cur', id);
+    S.d = r.d; S.rev0 = S.d.rev || 0; S.xungDot = false; S.daXoa = false; await HC.IDB.set('ct_cur', id);
     S.kiem = null; S.mauChon = ''; S.xem = null; ve(); kiem();
   }
   async function taoMoi() {
     const d = JSON.parse(JSON.stringify(S.init.moi)); d.id = Math.random().toString(16).slice(2, 14); d.rev = 0;
-    S.d = d; S.rev0 = 0; await luuNgay(); await HC.IDB.set('ct_cur', d.id); S.muc = 'tt'; S.kiem = null; ve(); kiem();
+    S.d = d; S.rev0 = 0; S.daXoa = false; S.xungDot = false; await luuNgay(); await HC.IDB.set('ct_cur', d.id); S.muc = 'tt'; S.kiem = null; ve(); kiem();
   }
 
   // ---------- kiem tra (truong thieu, loi chan) ----------
@@ -109,7 +125,12 @@
     if (o.loai === 'textarea') inp = el('textarea', {id, 'data-p': p, rows: o.dong || 3, placeholder: o.ph || null});
     else inp = el('input', {id, 'data-p': p, type: o.loai || 'text', inputmode: o.so ? 'decimal' : null, placeholder: o.ph || null});
     inp.value = v == null ? '' : v;
-    inp.addEventListener('input', () => { let x = inp.value; if (o.so) x = x === '' ? null : Number(String(x).replace(/\./g, '').replace(',', '.')); dat(p, x); });
+    inp.addEventListener('input', () => {
+      let x = inp.value;
+      if (o.so) { const t = String(x).trim(); x = t === '' ? null : docSo(t);
+        if (t !== '' && x == null) { inp.setAttribute('aria-invalid', 'true'); inp.title = 'Nhập số (dấu phẩy là phần thập phân)'; return; }
+        inp.removeAttribute('aria-invalid'); }
+      dat(p, x); });
     return el('div', {class: 'ct-f' + (o.full ? ' full' : '')}, el('label', {for: id, text: nhan}), inp, o.goi ? el('span', {class: 'goi', text: o.goi}) : null);
   }
 
@@ -127,8 +148,9 @@
       el('button', {class: 'btn ghost small', type: 'button', onclick: () => fIn.click(), text: 'Nhập JSON'}), fIn,
       S.d ? el('button', {class: 'btn ghost small', type: 'button', onclick: xoaCT, text: 'Xoá'}) : null,
       el('span', {class: 'luu', id: 'ctLuu', 'aria-live': 'polite', text: S.luu ? 'Đã lưu ' + new Date(S.luu).toLocaleTimeString('vi-VN', {hour: '2-digit', minute: '2-digit'}) : ''})));
-    root.append(el('div', {class: 'ct-xd', id: 'ctXd', hidden: !S.xungDot, role: 'alert'}, 'Công trình này vừa được sửa ở tab/cửa sổ khác. Thay đổi ở đây tạm dừng lưu để không ghi đè.',
-      el('button', {class: 'btn small', type: 'button', onclick: () => moCT(S.d.id), text: 'Tải bản mới nhất'})));
+    root.append(el('div', {class: 'ct-xd', id: 'ctXd', hidden: !S.xungDot, role: 'alert'}, el('span', {class: 'xd-t', text: 'Công trình này vừa được sửa ở tab/cửa sổ khác. Thay đổi ở đây tạm dừng lưu để không ghi đè.'}),
+      el('button', {class: 'btn small', type: 'button', onclick: () => { if (confirm('Tải bản mới nhất sẽ bỏ các thay đổi chưa lưu ở tab này. Muốn giữ thì bấm Huỷ rồi "Xuất JSON" trước. Tiếp tục?')) moCT(S.d.id); }, text: 'Tải bản mới nhất'})));
+    if (S.xungDot) veXungDot();
     if (!S.d) {
       root.append(el('section', {class: 'card'}, el('h2', {text: 'Hồ sơ hoàn thành công trình'}),
         el('p', {class: 'sub', text: 'Lập trọn bộ hồ sơ hoàn thành công trình xây dựng chiếu sáng theo Nghị định 207/2026/NĐ-CP: danh mục (Phụ lục VII, X), biên bản nghiệm thu vật liệu, công việc, hoàn thành, bảng khối lượng, khung tên bản vẽ hoàn công… Mọi biểu mẫu dựng từ khối, xuất Excel + PDF. Dữ liệu chỉ lưu trên máy này (xuất JSON để sao lưu).'}),
@@ -321,7 +343,7 @@
         el('td', {class: 'n', 'data-l': 'KL thực tế'}, oTbl(x, 'kl_tt', 'KL thực tế (trống = thiết kế)', true)), el('td', {}, xoa)));
     });
     const bang = el('div', {class: 'ct-tbl'}, el('table', {}, el('thead', {}, el('tr', {}, ...['STT', 'Nội dung công việc', 'Đơn vị', 'KL thiết kế', 'KL thực tế', ''].map(t => el('th', {text: t})))), tb));
-    const them = (nhom) => { S.d.kl.push(nhom ? {id: Math.random().toString(16).slice(2, 14), nhom: true, stt: '', noi_dung: ''} : {id: Math.random().toString(16).slice(2, 14), stt: '', noi_dung: '', dv: '', kl_tk: null, kl_tt: null}); doi(); veMain(); };
+    const them = (nhom) => { S.d.kl.push(nhom ? {id: Math.random().toString(16).slice(2, 14), nguon: 'tay', nhom: true, stt: '', noi_dung: ''} : {id: Math.random().toString(16).slice(2, 14), nguon: 'tay', stt: '', noi_dung: '', dv: '', kl_tk: null, kl_tt: null}); doi(); veMain(); };
     M.append(the('Khối lượng', 'Nhập từ file dự toán/bảng giá hợp đồng (.xlsx, .xlsm, .xls) rồi sửa tay; KL thực tế để trống = bằng thiết kế. Nhập lại file vẫn giữ các đợt nghiệm thu đã gắn.',
       el('div', {class: 'ct-hang'}, el('button', {class: 'btn', type: 'button', text: 'Nhập file dự toán…', onclick: () => f.click()}), f,
         el('button', {class: 'btn ghost small', type: 'button', text: 'Dán từ Excel…', onclick: danExcel}),
@@ -344,11 +366,13 @@
     const sh = S.dt.sheet[S.dt.chon]; const g = sh.doan || {cot: {}, dong_dau: 0};
     S.dt.cot = S.dt.cot && S.dt.chonCu === S.dt.chon ? S.dt.cot : Object.assign({}, g.cot); S.dt.dong_dau = S.dt.chonCu === S.dt.chon ? S.dt.dong_dau : g.dong_dau; S.dt.chonCu = S.dt.chon;
     const ss = el('select', {class: 'ct-in', id: 'ctDtSh', onchange: (e) => { S.dt.chon = +e.target.value; veDt(); }}, S.dt.sheet.map((s, i) => el('option', {value: i, text: s.ten + (s.doan ? '' : ' (không thấy tiêu đề)')}))); ss.value = S.dt.chon;
-    const ncot = Math.max(...sh.mau.map(r => r.length), 1);
+    const ncot = Math.max(sh.so_cot || 0, ...sh.mau.map(r => r.length), 1);
+    const tenCot = (i) => { let t = ''; i += 1; while (i > 0) { const m = (i - 1) % 26; t = String.fromCharCode(65 + m) + t; i = Math.floor((i - 1) / 26); } return t; };
     const chonCot = (k, nhan) => { const s = el('select', {class: 'ct-in', 'aria-label': 'Cột ' + nhan, onchange: (e) => { S.dt.cot[k] = e.target.value === '' ? -1 : +e.target.value; }},
-      el('option', {value: '', text: '(không có)'}), Array.from({length: ncot}, (_, i) => el('option', {value: i, text: 'Cột ' + String.fromCharCode(65 + i)}))); s.value = S.dt.cot[k] != null && S.dt.cot[k] >= 0 ? S.dt.cot[k] : ''; return el('div', {class: 'ct-f'}, el('label', {text: nhan}), s); };
+      el('option', {value: '', text: '(không có)'}), Array.from({length: ncot}, (_, i) => el('option', {value: i, text: 'Cột ' + tenCot(i)}))); s.value = S.dt.cot[k] != null && S.dt.cot[k] >= 0 ? S.dt.cot[k] : ''; return el('div', {class: 'ct-f'}, el('label', {text: nhan}), s); };
     const dd = el('input', {class: 'ct-in', type: 'number', min: 1, value: S.dt.dong_dau + 1, onchange: (e) => { S.dt.dong_dau = Math.max(0, (+e.target.value || 1) - 1); }});
-    const xem = el('div', {class: 'ct-tbl'}, el('table', {}, el('tbody', {}, sh.mau.slice(0, 14).map((r, i) => el('tr', {class: i === S.dt.dong_dau ? 'nhom' : null}, el('td', {text: String(i + 1)}), ...r.slice(0, 8).map(v => el('td', {text: v})))))));
+    const xem = el('div', {class: 'ct-tbl ct-xemdt'}, el('table', {}, el('thead', {}, el('tr', {}, el('th', {text: ''}), Array.from({length: ncot}, (_, j) => el('th', {text: tenCot(j)})))),
+      el('tbody', {}, sh.mau.slice(0, 14).map((r, i) => el('tr', {class: i === S.dt.dong_dau ? 'nhom' : null}, el('td', {text: String(i + 1)}), Array.from({length: ncot}, (_, j) => el('td', {text: r[j] || ''})))))));
     box.append(el('fieldset', {class: 'ct-fs'}, el('legend', {text: 'Nhập từ ' + S.dt.ten}),
       S.dt.loi && S.dt.loi.length ? el('div', {class: 'err', role: 'alert', text: S.dt.loi.join(' · ')}) : null,
       el('div', {class: 'ct-grid'}, el('div', {class: 'ct-f'}, el('label', {for: 'ctDtSh', text: 'Sheet'}), ss), el('div', {class: 'ct-f'}, el('label', {text: 'Dòng dữ liệu đầu tiên'}), dd),
@@ -360,6 +384,8 @@
         try {
           const r = nhanJS(await goi('dt_nhap', {sheet: sh.ten, cot: S.dt.cot, dong_dau: S.dt.dong_dau, cu: S.d.kl}));
           const ids = new Set(r.kl.map(x => x.id)); const mat = S.d.dot.reduce((n, d) => n + Object.keys(d.dong || {}).filter(k => !ids.has(k)).length, 0);
+          const bo = S.d.kl.filter(x => !ids.has(x.id) && (x.noi_dung || '').trim());
+          if (bo.length && !confirm(bo.length + ' dòng hiện có không còn trong file mới và sẽ bị bỏ:\n- ' + bo.slice(0, 8).map(x => x.noi_dung).join('\n- ') + (bo.length > 8 ? '\n…' : '') + '\n\n(Dòng thêm tay được giữ lại.) Tiếp tục nhập?')) { e.currentTarget.disabled = false; return; }
           S.d.kl = r.kl; S.d.dot.forEach(d => { Object.keys(d.dong || {}).forEach(k => { if (!ids.has(k)) delete d.dong[k]; }); });
           S.dt = null; doi(); veMain(); if (mat) alert(mat + ' dòng của các đợt nghiệm thu không còn trong file mới — đã bỏ khỏi đợt, anh kiểm lại mục Đợt nghiệm thu.');
         } catch (err) { alert(err.message); e.currentTarget.disabled = false; }
@@ -373,7 +399,7 @@
       el('div', {class: 'ct-hang'}, el('button', {class: 'btn', type: 'button', text: 'Thêm vào bảng', onclick: () => {
         let n = 0;
         ta.value.split(/\r?\n/).forEach(l => { const c = l.split('\t'); if (!c.join('').trim()) return;
-          const x = {id: Math.random().toString(16).slice(2, 14), stt: (c[0] || '').trim(), noi_dung: (c[1] || '').trim(), dv: (c[2] || '').trim(), kl_tk: docSo(c[3]), kl_tt: docSo(c[4])};
+          const x = {id: Math.random().toString(16).slice(2, 14), nguon: 'tay', stt: (c[0] || '').trim(), noi_dung: (c[1] || '').trim(), dv: (c[2] || '').trim(), kl_tk: docSo(c[3]), kl_tt: docSo(c[4])};
           if (!x.noi_dung) return; if (!x.dv && x.kl_tk == null) { x.nhom = true; } S.d.kl.push(x); n++; });
         dong(); doi(); veMain(); alert('Đã thêm ' + n + ' dòng');
       }}), el('button', {class: 'btn ghost small', type: 'button', text: 'Huỷ', onclick: dong})));
@@ -518,24 +544,34 @@
       el('div', {class: 'ct-f'}, el('label', {for: 'ctMauSel', text: 'Biểu mẫu'}), sel),
       el('p', {class: 'sub', style: 'margin-top:6px', text: (m.phu_luc ? 'Theo ' + m.phu_luc : m.luat ? 'Mẫu tham khảo – nội dung theo ' + m.luat : 'Mẫu tham khảo') + (m.ghi_chu ? '. ' + m.ghi_chu : '')}),
       el('div', {class: 'ct-mau'}, el('div', {}, ul, el('div', {class: 'ct-hang'},
-        el('button', {class: 'btn ghost small', type: 'button', text: '+ Đoạn văn', onclick: () => { const id = 'them' + Date.now().toString(36); r.them = (r.them || []).concat({id, chu: 'Nội dung bổ sung'}); const ids = khoi.map(x => x.id); const ky = khoi.findIndex(x => x.loai === 'chu_ky'); ids.splice(ky < 0 ? ids.length : ky, 0, id); r.thu_tu = ids; doi(); suaKhoi(m, r, {id, chu: 'Nội dung bổ sung', them: true}); }}),
+        el('button', {class: 'btn ghost small', type: 'button', text: '+ Đoạn văn', onclick: () => suaKhoi(m, r, {id: 'them' + Date.now().toString(36), chu: '', moi: true}, khoi)}),
         el('button', {class: 'btn ghost small', type: 'button', text: 'Về mẫu gốc', onclick: () => { if (confirm('Bỏ mọi chỉnh sửa của biểu mẫu này?')) { delete S.d.mau_rieng[m.id]; doi(); veMain(); } }}),
         el('button', {class: 'btn ghost small ct-xemdong', type: 'button', text: 'Xem trước', onclick: () => xemToanMan(m.id)}), chonSo)),
         el('div', {class: 'ct-xemw'}, giay))));
     xemTruoc(m.id);
   }
-  function suaKhoi(m, r, k) {
-    const sh = el('div', {class: 'ct-sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Sửa chữ khối'});
-    const ta = el('textarea', {class: 'ct-in', id: 'ctSuaK', rows: 8}); ta.value = (r.sua || {})[k.id] != null ? r.sua[k.id] : ((r.them || []).find(t => t.id === k.id) || k).chu;
+  const nhanBatBuoc = (chu) => String(chu || '').split('\n').filter(l => l.includes(':')).map(l => l.split(':')[0].replace(/\{[^}]*\}/g, '').trim()).filter(x => x.length > 3);
+  function suaKhoi(m, r, k, khoi) {
+    const t0 = (r.them || []).find(t => t.id === k.id);
+    const sh = el('div', {class: 'ct-sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': k.moi ? 'Thêm đoạn văn' : 'Sửa chữ khối'});
+    const ta = el('textarea', {class: 'ct-in', id: 'ctSuaK', rows: 8, placeholder: k.moi ? 'Nội dung đoạn văn bổ sung' : null});
+    ta.value = k.moi ? '' : (r.sua || {})[k.id] != null ? r.sua[k.id] : (t0 || k).chu;
     const loi = el('p', {class: 'err', role: 'alert', hidden: true});
+    const nhan = k.khoa ? nhanBatBuoc(k.chu) : [];
     const dong = () => sh.remove();
-    sh.append(el('div', {class: 'ct-f'}, el('label', {for: 'ctSuaK', text: 'Chữ của khối "' + tenKhoi(k) + '" — dùng {cong_trinh.ten}, {ben.chu_dau_tu.ten}, {dot.ngay|ngay_dai}… để lấy thông tin'}), ta), loi,
+    sh.append(el('div', {class: 'ct-f'}, el('label', {for: 'ctSuaK', text: (k.moi ? 'Đoạn văn thêm (đặt trước khối chữ ký)' : 'Chữ của khối "' + tenKhoi(k) + '"') + ' — dùng {cong_trinh.ten}, {ben.chu_dau_tu.ten}, {dot.ngay|ngay_dai}… để lấy thông tin'}), ta,
+      nhan.length ? el('span', {class: 'goi', text: '🔒 Phải giữ nguyên phần chữ theo luật: ' + nhan.map(x => '«' + x + '»').join(', ')}) : null), loi,
       el('div', {class: 'ct-hang'}, el('button', {class: 'btn', type: 'button', text: 'Lưu', onclick: () => {
-        if (k.khoa && !ta.value.trim()) { loi.hidden = false; loi.textContent = 'Khối bắt buộc không để trống được.'; return; }
-        const t = (r.them || []).find(x => x.id === k.id);
-        if (t) t.chu = ta.value; else { r.sua = r.sua || {}; r.sua[k.id] = ta.value; }
+        const v = ta.value;
+        if ((k.khoa || k.moi) && !v.trim()) { loi.hidden = false; loi.textContent = k.moi ? 'Nhập nội dung đoạn văn.' : 'Khối bắt buộc không để trống được.'; return; }
+        const mat = nhan.filter(x => !v.includes(x));
+        if (mat.length) { loi.hidden = false; loi.textContent = 'Khối bắt buộc phải giữ nguyên phần chữ theo luật: «' + mat[0] + '». Chỉ sửa phần nội dung sau dấu hai chấm.'; return; }
+        if (k.moi) {                                     // chi them vao mau rieng khi bam Luu
+          r.them = (r.them || []).concat({id: k.id, chu: v});
+          const ids = khoi.map(x => x.id); const ky = khoi.findIndex(x => x.loai === 'chu_ky'); ids.splice(ky < 0 ? ids.length : ky, 0, k.id); r.thu_tu = ids;
+        } else if (t0) t0.chu = v; else { r.sua = r.sua || {}; r.sua[k.id] = v; }
         doi(); dong(); S.khoiChon = k.id; veMain();
-      }}), (r.them || []).find(x => x.id === k.id) ? el('button', {class: 'btn ghost small', type: 'button', text: 'Xoá đoạn này', onclick: () => { r.them = r.them.filter(x => x.id !== k.id); r.thu_tu = r.thu_tu.filter(x => x !== k.id); doi(); dong(); veMain(); }}) : null,
+      }}), t0 ? el('button', {class: 'btn ghost small', type: 'button', text: 'Xoá đoạn này', onclick: () => { r.them = r.them.filter(x => x.id !== k.id); r.thu_tu = r.thu_tu.filter(x => x !== k.id); doi(); dong(); veMain(); }}) : null,
       el('button', {class: 'btn ghost small', type: 'button', text: 'Huỷ', onclick: dong})));
     sh.addEventListener('keydown', (e) => { if (e.key === 'Escape') dong(); });
     document.body.append(sh); ta.focus();
@@ -593,7 +629,8 @@
     const a = el('a', {href: URL.createObjectURL(new Blob([buf], {type: kieu})), download: ten}); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
   }
   async function tao(pdf) {
-    if (S.ban) return; S.ban = true; HC.khoa(true); veMain();
+    if (S.ban) return;
+    if (HC.ban && HC.ban()) { alert('Bộ xử lý đang bận ở tab khác (lập hồ sơ/sự cố/nhật ký). Chờ xong rồi bấm lại.'); return; } S.ban = true; HC.khoa(true); veMain();
     const st = () => $('ctTaoSt'); const ten = 'HO_SO_HOAN_THANH_' + (S.d.cong_trinh.ten || 'CONG_TRINH').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').replace(/[^A-Za-z0-9]+/g, '_').slice(0, 60);
     try {
       if (st()) st().textContent = 'Đang dựng Excel…';
@@ -624,7 +661,9 @@
   }
   async function xoaCT() {
     if (!confirm('Xoá công trình "' + (S.d.cong_trinh.ten || '') + '" khỏi máy này? Không khôi phục được (trừ khi đã xuất JSON).')) return;
-    await HC.IDB.set('ct:' + S.d.id, null); S.ds = S.ds.filter(x => x.id !== S.d.id); await HC.IDB.set('ct_ds', S.ds);
+    const id = S.d.id; await HC.IDB.set('ct:' + id, null);
+    S.ds = ((await HC.IDB.get('ct_ds')) || []).filter(x => x.id !== id); await HC.IDB.set('ct_ds', S.ds);
+    if (bc) bc.postMessage({xoa: id});
     S.d = null; if (S.ds[0]) await moCT(S.ds[0].id); else ve();
   }
 

@@ -61,7 +61,9 @@ def chay(k, arg_json):
             sh = []
             for ten, luoi in B.sheet.items():
                 g = DT.doan_cot(luoi)
-                sh.append({'ten': ten, 'so_dong': len(luoi), 'doan': g, 'mau': [[('' if v is None else str(v))[:40] for v in r[:12]] for r in luoi[:30]]})
+                so_cot = min(60, max([max([j + 1 for j, v in enumerate(r) if v not in (None, '')] or [0]) for r in luoi] or [0]))   # be rong that cua sheet
+                sh.append({'ten': ten, 'so_dong': len(luoi), 'so_cot': so_cot, 'doan': g,
+                           'mau': [[('' if v is None else str(v))[:40] for v in r[:so_cot]] for r in luoi[:30]]})
             return _ok(sheet=sh, loi=B.loi[:20])
         if k == 'dt_nhap':
             B = _BANG.get('b')
@@ -71,13 +73,13 @@ def chay(k, arg_json):
             if a.get('cu'): rows = DT.ghep_lai(a['cu'], rows)
             return _ok(kl=rows)
         if k == 'dung':
-            d = _d(a); kt = D.kiem_tra(d)
+            d = _d(a); kt = D.kiem_tra(d, giu_wb=True); wb = kt.pop('_wb')     # dung 1 lan: ban kiem tra cung la ban xuat
             if kt['loi']: return _ok(chan=True, **kt)
             os.makedirs(OUT, exist_ok=True)
-            R = D.dung(d, OUT + '/ho_so_tho.xlsx')
             import dinhdang_in
-            dinhdang_in.fmt(OUT + '/ho_so_tho.xlsx', OUT + '/ho_so.xlsx')
-            return _ok(sheet=R['sheet'], canh_bao=kt['canh_bao'] + R['canh_bao'], thieu=kt['thieu'])
+            dinhdang_in.fmt(wb, OUT + '/ho_so.xlsx')
+            _BANG['wb'] = wb                                            # giu cho buoc PDF (khong doc lai file)                   # dinh dang thang tren Workbook (khong luu/doc lai)
+            return _ok(sheet=wb.sheetnames, canh_bao=kt['canh_bao'], thieu=kt['thieu'])
         raise ValueError('Lệnh không hỗ trợ: %s' % k)
     except ValueError as e:
         return json.dumps({'ok': False, 'error': str(e)}, ensure_ascii=False)

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>Hoàn công CSKVTT v2.8.2</title>
+<title>Hoàn công CSKVTT v3.0.0</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#14213d">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
@@ -138,6 +138,7 @@ h3{font-size:.85rem;margin:18px 0 0;text-transform:uppercase;letter-spacing:.05e
 .tabs{max-width:1120px;margin:0 auto;display:flex;gap:2px;overflow-x:auto}
 .tabs button{font:inherit;font-size:.92rem;font-weight:600;color:var(--night-ink);opacity:.72;background:transparent;border:0;border-bottom:3px solid transparent;padding:10px 14px;min-height:44px;cursor:pointer;white-space:nowrap;transition:opacity .15s,border-color .15s}
 .tabs button:hover{opacity:.95}
+@media (max-width:480px){.tabs button{padding:10px 9px;font-size:.84rem}}
 .tabs button[aria-selected="true"]{opacity:1;border-bottom-color:var(--accent)}
 .tabs button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 @media (prefers-reduced-motion:reduce){.tabs button{transition:none}}
@@ -203,7 +204,7 @@ td .arr{color:var(--muted)}
 
 
 <header class="top"><div class="in">
-  <h1>Hoàn công <span>CSKVTT</span> <small class="appver" id="appver">v2.8.2</small></h1>
+  <h1>Hoàn công <span>CSKVTT</span> <small class="appver" id="appver">v3.0.0</small></h1>
   <p class="tsub"><b>Chiếu sáng khu vực Trung Tâm</b><br>Hồ sơ hoàn công các gói Duy tu chiếu sáng</p>
   <button class="who chua" id="whoBtn" type="button" aria-haspopup="dialog" aria-controls="dkDlg" title="Thông tin người dùng"><span class="av" id="whoAv" aria-hidden="true">?</span><span class="nm" id="whoNm">Chưa đăng ký</span></button>
   <button class="inst" id="instBtn" type="button" hidden aria-label="Cài ứng dụng Hoàn công lên máy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>Cài ứng dụng</button>
@@ -212,6 +213,7 @@ td .arr{color:var(--muted)}
   <button type="button" role="tab" id="tabHC" aria-controls="vHC" aria-selected="true">Hồ sơ hoàn công</button>
   <button type="button" role="tab" id="tabSC" aria-controls="vSC" aria-selected="false" tabindex="-1">Báo cáo sự cố</button>
   <button type="button" role="tab" id="tabNK" aria-controls="vNK" aria-selected="false" tabindex="-1">Nhật ký</button>
+  <button type="button" role="tab" id="tabCT" aria-controls="vCT" aria-selected="false" tabindex="-1">Công trình</button>
 </nav></header>
 
 <main id="vHC" role="tabpanel" aria-labelledby="tabHC">
@@ -336,6 +338,8 @@ td .arr{color:var(--muted)}
     </ol>
   </section>
 </main>
+
+<main id="vCT" role="tabpanel" aria-labelledby="tabCT" hidden><div id="ctRoot"></div></main>
 
 <main id="vNK" role="tabpanel" aria-labelledby="tabNK" hidden>
   <section class="card" aria-labelledby="h-nk">
@@ -521,7 +525,7 @@ function tuDienPhuong() {
 }
 document.getElementById('quan').addEventListener('input', tuDienPhuong);
 tuDienPhuong();
-const BUILD = '2.8.2-d1ced1';   // doi moi lan cap nhat ma src/ (pylibs.zip?v=BUILD) -> trinh duyet buoc phai tai ban moi
+const BUILD = '3.0.0-62f721';   // doi moi lan cap nhat ma src/ (pylibs.zip?v=BUILD) -> trinh duyet buoc phai tai ban moi
 const CHECKS_NEW = ['Quy đổi phường theo tủ','Khối lượng QLVH','Kế hoạch quý (biên bản số 5)','Bảng hạng mục bảo dưỡng','Bảo dưỡng: chi tiết khớp tổng hợp','Căn cứ pháp lý giữ nguyên','Không còn nội dung của kỳ/quận mẫu','Định dạng in'];
 const CHECKS_ADD = ['Phát sinh ngoài KH: chi tiết (BB13) khớp tổng hợp (BB12)','Phát sinh ngoài KH: phường theo tủ','Định dạng in'];
 const ST_PS = 'Ghi phát sinh ngoài KH (12, 13)', ST_IN = 'Định dạng in';
@@ -854,6 +858,52 @@ out
       } else post({type: 'njdone', k: m.type, luot, res});
     } catch (e) { post({type: 'njfail', k: m.type, luot, msg: String(e && e.message || e)}); }
   }
+  if (m.type === 'ct') {                       // Ho so hoan thanh cong trinh (tab Cong trinh, ct.js)
+    const cdone = (res, o, t) => post(Object.assign({type: 'ctdone', id: m.id, res}, o || {}), t || []);
+    try {
+      py.FS.mkdirTree('/work/ct');
+      if (m.k === 'pdf') {
+        py.FS.mkdirTree('/app/fonts');
+        const bo = [];
+        for (let lan = 0; lan < 10; lan++) {
+          py.globals.set('BO', bo.join(','));
+          const js = py.runPython(\`
+import os, json, traceback
+os.environ['HC_FONT_TAI'] = '1'; os.environ['HC_FONT_BO'] = BO; os.chdir('/app')
+try:
+    import xuat_pdf
+    R = xuat_pdf.xuat('/work/ct/ho_so.xlsx', '/work/ct/ho_so.pdf', '/app/fonts')
+    out = json.dumps({'ok': True, 'trang': R['trang'], 'canh_bao': R['canh_bao'], 'giay': R['giay']}, ensure_ascii=False)
+except xuat_pdf.ThieuFont as e:
+    out = json.dumps({'ok': False, 'font': str(e)})
+except Exception as e:
+    out = json.dumps({'ok': False, 'error': str(e) or e.__class__.__name__, 'trace': traceback.format_exc()[-1500:]}, ensure_ascii=False)
+out
+\`);
+          const r = JSON.parse(js);
+          if (r.font) { try { py.FS.writeFile('/app/fonts/' + r.font, await getBuf(BASE + 'fonts/' + r.font)); } catch (e) { bo.push(r.font); } continue; }
+          if (!r.ok) { cdone(js); return; }
+          const x = py.FS.readFile('/work/ct/ho_so.pdf'); const buf = x.buffer.slice(x.byteOffset, x.byteOffset + x.byteLength);
+          cdone(js, {pdf: buf}, [buf]); return;
+        }
+        cdone(JSON.stringify({ok: false, error: 'thiếu font'})); return;
+      }
+      if (m.buf) py.FS.writeFile('/work/ct/dutoan.bin', new Uint8Array(m.buf));
+      py.globals.set('CT_K', m.k); py.globals.set('CT_A', m.arg || '{}');
+      const js = py.runPython(\`
+import os, sys
+os.chdir('/app')
+if '/app' not in sys.path: sys.path.insert(0, '/app')
+import ct_web
+ct_web.chay(CT_K, CT_A)
+\`);
+      if (m.k === 'dung' && JSON.parse(js).ok && py.FS.analyzePath('/work/ct/ho_so.xlsx').exists && !JSON.parse(js).chan) {
+        const x = py.FS.readFile('/work/ct/ho_so.xlsx'); const buf = x.buffer.slice(x.byteOffset, x.byteOffset + x.byteLength);
+        cdone(js, {xlsx: buf}, [buf]); return;
+      }
+      cdone(js);
+    } catch (e) { post({type: 'ctfail', id: m.id, msg: String(e && e.message || e)}); }
+  }
   if (m.type === 'bcsc') {
     try {
       py.FS.mkdirTree('/app/fonts');
@@ -903,6 +953,7 @@ worker.onmessage = (ev) => {
   else if (m.type === 'njfail') njFail(m);
   else if (m.type === 'nhodone') { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([m.buf], {type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})); a.download = 'TU_BO_SUNG_BANG_TRA.xlsx'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); $('nhoXuat').disabled = false; }
   else if (m.type === 'nhofail') { $('nhoXuat').disabled = false; scErr('Không xuất được Excel: ' + m.msg); }
+  else if (m.type === 'ctdone' || m.type === 'ctfail') { if (window.CT) window.CT.nhan(m); }
   else if (m.type === 'fail') { busy = false; updateRun(); engine('ok', 'Bộ xử lý sẵn sàng'); showErr('Không lập được hồ sơ: ' + m.msg); window.__lastError = m; }
 };
 worker.onerror = (e) => { engine('bad', 'Bộ xử lý gặp lỗi'); showErr('Bộ xử lý gặp lỗi: ' + (e.message || 'không rõ')); };
@@ -996,14 +1047,26 @@ $('save').addEventListener('click', () => {
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
   $('fname').textContent = 'Đã tải: ' + result.fname;
 });
+// ---------------- Công trình: nạp ct.css + ct.js khi mở tab lần đầu ----------------
+let ctNap = false, ctBusy = false;
+window.HC = {worker, ready: () => ready, IDB, NK: {them: (...a) => NK.them(...a)}, BUILD, khoa: (on) => { ctBusy = on; }};
+function napCT() {
+  if (ctNap) return; ctNap = true;
+  const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'ct.css?v=' + BUILD; document.head.append(l);
+  const s = document.createElement('script'); s.src = 'ct.js?v=' + BUILD;
+  s.onerror = () => { ctNap = false; $('ctRoot').textContent = 'Không tải được tab Công trình — kiểm tra mạng rồi mở lại tab.'; };
+  document.body.append(s);
+}
 // ---------------- Tab: Hồ sơ hoàn công | Báo cáo sự cố ----------------
-const TABS = ['hc', 'sc', 'nk'];
+const TABS = ['hc', 'sc', 'nk', 'ct'];
 let tabNay = 'hc';
 function chonTab(k, focus) {
   if (!TABS.includes(k)) k = 'hc'; tabNay = k;
   TABS.forEach(t => { const T = t.toUpperCase(), on = t === k; $('tab' + T).setAttribute('aria-selected', on); $('tab' + T).tabIndex = on ? 0 : -1; $('v' + T).hidden = !on; });
   if (focus) $('tab' + k.toUpperCase()).focus();
   try { localStorage.setItem('hc-tab', k); } catch (e) {}
+  try { $('tab' + k.toUpperCase()).scrollIntoView({block: 'nearest', inline: 'nearest'}); } catch (e) {}
+  if (k === 'ct') napCT();
 }
 TABS.forEach(t => $('tab' + t.toUpperCase()).addEventListener('click', () => chonTab(t)));
 document.querySelector('.tabs').addEventListener('keydown', (e) => {
@@ -1011,7 +1074,7 @@ document.querySelector('.tabs').addEventListener('keydown', (e) => {
   if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); chonTab(TABS[(i + (e.key === 'ArrowRight' ? 1 : n - 1)) % n], true); }
   else if (e.key === 'Home' || e.key === 'End') { e.preventDefault(); chonTab(TABS[e.key === 'Home' ? 0 : n - 1], true); }
 });
-try { const t = location.hash === '#su-co' ? 'sc' : location.hash === '#nhat-ky' ? 'nk' : localStorage.getItem('hc-tab'); if (t) chonTab(t); } catch (e) {}
+try { const t = location.hash === '#su-co' ? 'sc' : location.hash === '#nhat-ky' ? 'nk' : location.hash === '#cong-trinh' ? 'ct' : localStorage.getItem('hc-tab'); if (t) chonTab(t); } catch (e) {}
 
 // ---------------- Nhật ký thi công: điền nhiệt độ, nhân lực, thiết bị, tick ----------------
 let njLuot = 0, njTtDang = false, njTran = {n: 12, x: 3}, njDmTen = '', njFile = null, njDm = null, njRows = [], njBusy = false, njGiuKy = false, njTtNguon = '';

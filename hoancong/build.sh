@@ -15,6 +15,7 @@ s=re.sub(r'^const QUAN_PHUONG = .*;$', lambda m: 'const QUAN_PHUONG = '+sys.argv
 s=re.sub(r'^const TEN_QUAN = .*;$', lambda m: 'const TEN_QUAN = '+sys.argv[2]+';', s, count=1, flags=re.M)
 open(p,'w',encoding='utf-8').write(s)
 PY
+sed -i -e "s/^const VERSION = 'hc-shell-[^']*';/const VERSION = 'hc-shell-$B';/" sw.js   # doi ten cache vo moi ban dung -> don cache cu
 sed -i -e "s/^const BUILD = '[^']*';/const BUILD = '$B';/" \
        -e "s#<title>Hoàn công CSKVTT[^<]*</title>#<title>Hoàn công CSKVTT v$V</title>#" \
        -e "s#<small class=\"appver\" id=\"appver\">[^<]*</small>#<small class=\"appver\" id=\"appver\">v$V</small>#" index.html

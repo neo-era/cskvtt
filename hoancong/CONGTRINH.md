@@ -66,7 +66,7 @@ Hỗ trợ nhập nhanh: lưu "hồ sơ các bên" để chọn lại cho công 
 
 ## 7. Tiêu chí đạt (đo được)
 1. Danh mục: **31 mục PL VII và 11 mục PL X, hai sheet riêng**, đúng nhóm/thứ tự/lời văn nguyên văn; mỗi mục có trạng thái + bản gốc/sao; sheet khớp lựa chọn.
-2. Mỗi biên bản Điều 14.6/22/24 **đủ 100% nội dung bắt buộc**: danh sách kiểm lập từ **nguyên văn** điều luật (file `tests/ct_khoan_luat.json`, mỗi khoản 1 câu kiểm), test **đọc chữ trên file Excel/PDF đã xuất** (không đọc JSON mẫu); test đột biến xoá 1 khối 🔒 → test phải báo lỗi.
+2. Mỗi biên bản Điều 14.6/22/24 **đủ 100% nội dung bắt buộc**: danh sách kiểm lập từ **nguyên văn** điều luật (từ điển `k22`/`k24`/Đ14.6 trong `tests/test_ct.py`, mỗi khoản 1 câu kiểm), test **đọc chữ trên file Excel/PDF đã xuất** (không đọc JSON mẫu); test đột biến xoá 1 khối 🔒 → test phải báo lỗi.
 3. Không còn trường `{…}` chưa thay trong file xuất; trường thiếu được liệt kê trước khi tạo (tên trường, biểu mẫu dùng nó).
 4. Excel mở được (openpyxl + LibreOffice), 0 lỗi công thức; PDF: tiếng Việt đủ dấu, A4, chân trang "Trang x / y", không ô bị cắt chữ.
 5. Nhập dự toán: nhận đúng cột trên ≥ 2 file dự toán thật (G8/Dự toán GXD dạng thường gặp); tổng khối lượng giữ nguyên.
@@ -128,3 +128,10 @@ NÊN (nhận): "Đã lưu hh:mm", báo xung đột 2 tab; ô ngày `type=date`, 
   - **B9:** chống tràn ngang; vùng chạm ≥44px.
 
   Test: `test_ct` 77/77, Playwright 29/29, kịch bản QA `qa1`/`qa2` hết LỖI.
+- **12/12/2026 — Chốt 2 — chuyên gia QA (vòng 2):** DUYỆT CÓ ĐIỀU KIỆN. Kiểm lại B1–B9 đều đạt.
+  - Kịch bản QA: qa1 23/23, qa2 14/14 (bộ lớn hết 5,7 s), qa4 4/4 (mất mạng vẫn tạo được hồ sơ).
+  - Điều kiện còn lại trước khi phát hành chính thức:
+    - **C1:** đối chiếu lời văn PL VII / PL X với bản công báo, đổi cờ `nguyen_van` thành true;
+    - **C2:** đã sửa câu chữ tiêu chí 2 cho khớp cách kiểm trong `test_ct.py`;
+    - **C3:** thử nhập ≥ 2 file dự toán G8/GXD thật.
+  - Đã áp góp ý NÊN: tên bộ nhớ đệm vỏ ứng dụng (`sw.js`) đổi theo từng bản dựng.

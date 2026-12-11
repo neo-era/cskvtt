@@ -1,0 +1,1122 @@
+{
+ "version": 1,
+ "mau": [
+  {
+   "id": "bia",
+   "ten": "Bìa hồ sơ",
+   "phu_luc": null,
+   "lap": "mot",
+   "khoi": [
+    {
+     "id": "tieu_de",
+     "loai": "tieu_de",
+     "khoa": true,
+     "dong": [
+      "HỒ SƠ HOÀN THÀNH CÔNG TRÌNH"
+     ],
+     "co": 20
+    },
+    {
+     "id": "ten",
+     "loai": "doan",
+     "khoa": true,
+     "chu": "CÔNG TRÌNH: {cong_trinh.ten|hoa}",
+     "dam": true,
+     "can": "giua",
+     "co": 15
+    },
+    {
+     "id": "thong_tin",
+     "loai": "doan",
+     "chu": "Địa điểm: {cong_trinh.dia_diem}\nChủ đầu tư: {ben.chu_dau_tu.ten}\nNhà thầu thi công: {ben.thi_cong.ten}\n{cong_trinh.goi_bia|tuy}\n{cong_trinh.hd_bia|tuy}",
+     "can": "giua"
+    },
+    {
+     "id": "nam",
+     "loai": "doan",
+     "chu": "{cong_trinh.dia_danh}, năm {nam_lap}",
+     "can": "giua",
+     "nghieng": true
+    }
+   ],
+   "version": 2
+  },
+  {
+   "id": "danh_muc",
+   "ten": "Danh mục hồ sơ hoàn thành công trình",
+   "phu_luc": "Phụ lục VII Nghị định 207/2026/NĐ-CP",
+   "lap": "mot",
+   "khoi": [
+    {
+     "id": "tieu_de",
+     "loai": "tieu_de",
+     "khoa": true,
+     "dong": [
+      "DANH MỤC HỒ SƠ HOÀN THÀNH CÔNG TRÌNH"
+     ]
+    },
+    {
+     "id": "cong_trinh",
+     "loai": "doan",
+     "khoa": true,
+     "chu": "Công trình: {cong_trinh.ten}\nĐịa điểm xây dựng: {cong_trinh.dia_diem}"
+    },
+    {
+     "id": "bang",
+     "loai": "bang",
+     "khoa": true,
+     "khoan_luat": [
+      "Đ28.1"
+     ],
+     "nguon": "danh_muc.pl7",
+     "cot": [
+      {
+       "ten": "STT",
+       "truong": "so",
+       "rong": 7
+      },
+      {
+       "ten": "Tên hồ sơ, tài liệu",
+       "truong": "ten",
+       "rong": 34
+      },
+      {
+       "ten": "Số, ngày văn bản",
+       "truong": "so_ngay",
+       "rong": 15
+      },
+      {
+       "ten": "Bản gốc/ sao",
+       "truong": "ban",
+       "rong": 9
+      },
+      {
+       "ten": "Bản điện tử",
+       "truong": "dien_tu",
+       "rong": 9
+      },
+      {
+       "ten": "Số trang",
+       "truong": "so_trang",
+       "rong": 9
+      },
+      {
+       "ten": "Ghi chú",
+       "truong": "ghi_chu",
+       "rong": 13
+      }
+     ]
+    }
+   ],
+   "version": 2
+  },
+  {
+   "id": "danh_muc_ql",
+   "ten": "Danh mục hồ sơ phục vụ quản lý, sử dụng công trình",
+   "phu_luc": "Phụ lục X Nghị định 207/2026/NĐ-CP",
+   "lap": "mot",
+   "khoi": [
+    {
+     "id": "tieu_de",
+     "loai": "tieu_de",
+     "khoa": true,
+     "dong": [
+      "DANH MỤC HỒ SƠ PHỤC VỤ QUẢN LÝ,",
+      "SỬ DỤNG CÔNG TRÌNH XÂY DỰNG"
+     ]
+    },
+    {
+     "id": "cong_trinh",
+     "loai": "doan",
+     "khoa": true,
+     "chu": "Công trình: {cong_trinh.ten}\nĐịa điểm xây dựng: {cong_trinh.dia_diem}"
+    },
+    {
+     "id": "bang",
+     "loai": "bang",
+     "khoa": true,
+     "nguon": "danh_muc.pl10",
+     "cot": [
+      {
+       "ten": "STT",
+       "truong": "so",
+       "rong": 7
+      },
+      {
+       "ten": "Tên hồ sơ, tài liệu",
+       "truong": "ten",
+       "rong": 38
+      },
+      {
+       "ten": "Số, ngày văn bản",
+       "truong": "so_ngay",
+       "rong": 16
+      },
+      {
+       "ten": "Bản gốc/ sao",
+       "truong": "ban",
+       "rong": 10
+      },
+      {
+       "ten": "Ghi chú",
+       "truong": "ghi_chu",
+       "rong": 25
+      }
+     ]
+    }
+   ],
+   "version": 3
+  },
+  {
+   "id": "de_nghi_nt",
+   "ten": "Văn bản đề nghị nghiệm thu công việc xây dựng",
+   "phu_luc": null,
+   "lap": "moi_dot",
+   "khoi": [
+    {
+     "id": "quoc_hieu",
+     "loai": "quoc_hieu",
+     "khoa": true,
+     "co_quan": "{ben.thi_cong.ten|hoa}",
+     "so_hieu": "{so_hieu}",
+     "dia_danh": "{cong_trinh.dia_danh}, {ngay_lap|ngay_dai}"
+    },
+    {
+     "id": "tieu_de",
+     "loai": "tieu_de",
+     "khoa": true,
+     "dong": [
+      "VĂN BẢN ĐỀ NGHỊ NGHIỆM THU",
+      "CÔNG VIỆC XÂY DỰNG"
+     ]
+    },
+    {
+     "id": "kinh_gui",
+     "loai": "doan",
+     "khoa": true,
+     "khoan_luat": [
+      "Đ22.3"
+     ],
+     "chu": "Kính gửi:\n- {ben.chu_dau_tu.ten};\n- {ben.giam_sat.ten}.",
+     "can": "trai"
+    },
+    {
+     "id": "cong_trinh",
+     "loai": "doan",
+     "khoa": true,
+     "chu": "Công trình: {cong_trinh.ten}\nĐịa điểm xây dựng: {cong_trinh.dia_diem}"
+    },
+    {
+     "id": "noi_dung",
+     "loai": "doan",
+     "khoa": true,
+     "chu": "{ben.thi_cong.ten} đã hoàn thành công việc: {dot.ten_cong_viec}. Công việc đã được nhà thầu tự kiểm tra, đạt yêu cầu theo thiết kế được duyệt và chỉ dẫn kỹ thuật. Đề nghị tổ chức nghiệm thu vào {dot.ngay|ngay_dai} tại {dot.dia_diem}."
+    },
+    {
+     "id": "bang",
+     "loai": "bang",
+     "nguon": "dot.dong",
+     "cot": [
+      {
+       "ten": "STT",
+       "truong": "stt",
+       "rong": 7
+      },
+      {
+       "ten": "Nội dung công việc",
+       "truong": "noi_dung",
+       "rong": 52
+      },
+      {
+       "ten": "Đơn vị",
+       "truong": "dv",
+       "rong": 10
+      },
+      {
+       "ten": "Khối lượng",
+       "truong": "kl",
+       "rong": 13,
+       "so": true
+      },
+      {
+       "ten": "Ghi chú",
+       "truong": "ghi_chu",
+       "rong": 14
+      }
+     ]
+    },
+    {
+     "id": "chu_ky",
+     "loai": "chu_ky",
+     "khoa": true,
+     "khoan_luat": [
+      "Đ22.3"
+     ],
+     "ben": [
+      "thi_cong"
+     ],
+     "ghi_chu": "(Ký, ghi rõ họ tên, chức vụ)",
+     "kieu": "dai_dien"
+    },
+    {
+     "id": "noi_nhan",
+     "loai": "doan",
+     "chu": "Nơi nhận:\n- Như trên;\n- Lưu: VT.",
+     "co": 11,
+     "nghieng": false
+    }
+   ],
+   "version": 2,
+   "luat": "khoản 3 Điều 22 Nghị định 207/2026/NĐ-CP"
+  },
+  {
+   "id": "bb_nt_cong_viec",
+   "ten": "Biên bản nghiệm thu công việc xây dựng",
+   "phu_luc": null,
+   "luat": "Điều 22 Nghị định 207/2026/NĐ-CP",
+   "lap": "moi_dot",
+   "khoi": [
+    {
+     "id": "quoc_hieu",
+     "loai": "quoc_hieu",
+     "khoa": true,
+     "co_quan": "",
+     "so_hieu": "{so_hieu}",
+     "dia_danh": "{cong_trinh.dia_danh}, {ngay_lap|ngay_dai}"
+    },
+    {
+     "id": "tieu_de",
+     "loai": "tieu_de",
+     "khoa": true,
+     "dong": [
+      "BIÊN BẢN NGHIỆM THU",
+      "CÔNG VIỆC XÂY DỰNG"
+     ]
+    },
+    {
+     "id": "cong_trinh",
+     "loai": "doan",
+     "khoa": true,
+     "chu": "Công trình: {cong_trinh.ten}\nĐịa điểm xây dựng: {cong_trinh.dia_diem}"
+    },
+    {
+     "id": "cong_viec",
+     "loai": "doan",
+     "khoa": true,
+     "khoan_luat": [
+      "Đ22.4.a"
+     ],
+     "chu": "1. Tên công việc được nghiệm thu: {dot.ten_cong_viec}{dot.ghi_khuat_lap|tuy}"
+    },
+    {
+     "id": "thoi_gian",
+     "loai": "doan",
+     "khoa": true,
+     "khoan_luat": [
+      "Đ22.4.b"
+     ],
+     "chu": "2. Thời gian nghiệm thu: bắt đầu {dot.gio_bat_dau} {dot.ngay|ngay_dai}, kết thúc {dot.gio_ket_thuc} {dot.ngay|ngay_dai}.\nĐịa điểm nghiệm thu: {dot.dia_diem}."
+    },
+    {
+     "id": "thanh_phan",
+     "loai": "thanh_phan",
+     "khoa": true,
+     "khoan_luat": [
+      "Đ22.4.c",
+      "Đ22.5"
+     ],
+     "tieu_de": "3. Thành phần ký biên bản nghiệm thu:",
+     "ben": [
+      "giam_sat",
+      "thi_cong",
+      "thau_phu"
+     ],
+     "kieu": "truc_tiep"
+    },
+    {
+     "id": "can_cu",
+     "loai": "danh_sach",
+     "khoa": true,
+     "khoan_luat": [
+      "Đ22.2"
+     ],
+     "tieu_de": "4. Căn cứ nghiệm thu:",
+     "nguon": "dot.can_cu"
+    },
+    {
+     "id": "danh_gia",
+     "loai": "doan",
+     "khoa": true,
+     "chu": "5. Đánh giá công việc xây dựng đã thực hiện: công việc được thi công đúng thiết kế xây dựng được duyệt, chỉ dẫn kỹ thuật và các tiêu chuẩn áp dụng; khối lượng theo phụ lục kèm theo."
+    },
+    {
+     "id": "ket_luan",
+     "loai": "doan",
+     "khoa": true,
+     "khoan_luat": [
+      "Đ22.4.d"
+     ],
+     "chu": "6. Kết luận nghiệm thu: {dot.ket_luan}"
+    },
+    {
+     "id": "bang",
+     "loai": "bang",
+     "khoa": true,
+     "khoan_luat": [
+      "Đ22.4.e"
+     ],
+     "tieu_de": "Phụ lục: Khối lượng công việc được nghiệm thu",
+     "nguon": "dot.dong",
+     "cot": [
+      {
+       "ten": "STT",
+       "truong": "stt",
+       "rong": 7
+      },
+      {
+       "ten": "Nội dung công việc",
+       "truong": "noi_dung",
+       "rong": 52
+      },
+      {
+       "ten": "Đơn vị",
+       "truong": "dv",
+       "rong": 10
+      },
+      {
+       "ten": "Khối lượng",
+       "truong": "kl",
+       "rong": 13,
+       "so": true
+      },
+      {
+       "ten": "Ghi chú",
+       "truong": "ghi_chu",
+       "rong": 14
+      }
+     ]
+    },
+    {
+     "id": "chu_ky",
+     "loai": "chu_ky",
+     "khoa": true,
+     "khoan_luat": [
+      "Đ22.4.đ",
+      "Đ22.5"
+     ],
+     "ben": [
+      "giam_sat",
+      "thi_cong",
+      "thau_phu"
+     ],
+     "ghi_chu": "(Ký, ghi rõ họ tên, chức vụ)",
+     "kieu": "truc_tiep"
+    }
+   ],
+   "version": 3
+  },
+  {
+   "id": "bb_vat_lieu",
+   "ten": "Biên bản nghiệm thu vật liệu, sản phẩm, thiết bị trước khi đưa vào sử dụng",
+   "phu_luc": null,
+   "luat": "khoản 6 Điều 14 Nghị định 207/2026/NĐ-CP",
+   "lap": "moi_lo",
+   "khoi": [
+    {
+     "id": "quoc_hieu",
+     "loai": "quoc_hieu",
+     "khoa": true,
+     "co_quan": "",
+     "so_hieu": "{so_hieu}",
+     "dia_danh": "{cong_trinh.dia_danh}, {ngay_lap|ngay_dai}"
+    },
+    {
+     "id": "tieu_de",
+     "loai": "tieu_de",
+     "khoa": true,
+     "dong": [
+      "BIÊN BẢN NGHIỆM THU VẬT LIỆU, SẢN PHẨM,",
+      "THIẾT BỊ TRƯỚC KHI ĐƯA VÀO SỬ DỤNG"
+     ]
+    },
+    {
+     "id": "cong_trinh",
+     "loai": "doan",
+     "khoa": true,
+     "chu": "Công trình: {cong_trinh.ten}\nĐịa điểm xây dựng: {cong_trinh.dia_diem}"
+    },
+    {
+     "id": "doi_tuong",
+     "loai": "doan",
+     "khoa": true,
+     "khoan_luat": [
+      "Đ14.6.a"
+     ],
+     "chu": "1. Đối tượng nghiệm thu: {lo.ten} (chi tiết tên, chủng loại, khối lượng, số sê-ri theo phụ lục kèm theo)."
+    },
+    {
+     "id": "thoi_gian",
+     "loai": "doan",
+     "khoa": true,
+     "khoan_luat": [
+      "Đ14.6.b"
+     ],
+     "chu": "2. Thời gian nghiệm thu: {lo.ngay|ngay_dai}. Địa điểm: {lo.dia_diem}."
+    },
+    {
+     "id": "thanh_phan",
+     "loai": "thanh_phan",
+     "khoa": true,
+     "khoan_luat": [
+      "Đ14.6.c"
+     ],
+     "tieu_de": "3. Thành phần trực tiếp nghiệm thu:",
+     "ben": [
+      "giam_sat",
+      "thi_cong"
+     ],
+     "kieu": "truc_tiep"
+    },
+    {
+     "id": "danh_gia",
+     "loai": "doan",
+     "khoa": true,
+     "chu": "4. Đánh giá: vật liệu, sản phẩm, thiết bị đúng chủng loại, quy cách theo thiết kế và chỉ dẫn kỹ thuật; có chứng từ xuất xứ, chứng nhận chất lượng, công bố hợp chuẩn, hợp quy kèm theo."
+    },
+    {
+     "id": "ket_luan",
+     "loai": "doan",
+     "khoa": true,
+     "khoan_luat": [
+      "Đ14.6.d"
+     ],
+     "chu": "5. Kết luận: {lo.ket_luan}"
+    },
+    {
+     "id": "bang",
+     "loai": "bang",
+     "khoa": true,
+     "khoan_luat": [
+      "Đ14.6.e"
+     ],
+     "tieu_de": "Phụ lục: Danh mục vật liệu, sản phẩm, thiết bị",
+     "nguon": "lo.dong",
+     "cot": [
+      {
+       "ten": "STT",
+       "truong": "stt",
+       "rong": 6
+      },
+      {
+       "ten": "Tên, chủng loại",
+       "truong": "ten",
+       "rong": 34
+      },
+      {
+       "ten": "Xuất xứ",
+       "truong": "xuat_xu",
+       "rong": 12
+      },
+      {
+       "ten": "Đơn vị",
+       "truong": "dv",
+       "rong": 8
+      },
+      {
+       "ten": "Khối lượng",
+       "truong": "kl",
+       "rong": 11,
+       "so": true
+      },
+      {
+       "ten": "Số sê-ri / lô",
+       "truong": "seri",
+       "rong": 25
+      }
+     ]
+    },
+    {
+     "id": "chu_ky",
+     "loai": "chu_ky",
+     "khoa": true,
+     "khoan_luat": [
+      "Đ14.6.đ"
+     ],
+     "ben": [
+      "giam_sat",
+      "thi_cong"
+     ],
+     "ghi_chu": "(Ký, ghi rõ họ tên, chức vụ)",
+     "kieu": "truc_tiep"
+    }
+   ],
+   "version": 2
+  },
+  {
+   "id": "bang_kl",
+   "ten": "Bảng tổng hợp khối lượng hoàn thành",
+   "phu_luc": null,
+   "lap": "mot",
+   "khoi": [
+    {
+     "id": "tieu_de",
+     "loai": "tieu_de",
+     "khoa": true,
+     "dong": [
+      "BẢNG TỔNG HỢP KHỐI LƯỢNG HOÀN THÀNH"
+     ]
+    },
+    {
+     "id": "cong_trinh",
+     "loai": "doan",
+     "khoa": true,
+     "chu": "Công trình: {cong_trinh.ten}\nĐịa điểm xây dựng: {cong_trinh.dia_diem}"
+    },
+    {
+     "id": "bang",
+     "loai": "bang",
+     "khoa": true,
+     "nguon": "kl",
+     "tong": false,
+     "cot": [
+      {
+       "ten": "STT",
+       "truong": "stt",
+       "rong": 6
+      },
+      {
+       "ten": "Nội dung công việc",
+       "truong": "noi_dung",
+       "rong": 30
+      },
+      {
+       "ten": "Đơn vị",
+       "truong": "dv",
+       "rong": 8
+      },
+      {
+       "ten": "KL thiết kế",
+       "truong": "kl_tk",
+       "rong": 14,
+       "so": true
+      },
+      {
+       "ten": "KL thực tế",
+       "truong": "kl_tt",
+       "rong": 14,
+       "so": true
+      },
+      {
+       "ten": "Chênh lệch",
+       "truong": "chenh",
+       "rong": 14,
+       "so": true
+      },
+      {
+       "ten": "Ghi chú",
+       "truong": "ghi_chu",
+       "rong": 10
+      }
+     ]
+    },
+    {
+     "id": "chu_ky",
+     "loai": "chu_ky",
+     "khoa": true,
+     "khoan_luat": [
+      ""
+     ],
+     "ben": [
+      "chu_dau_tu",
+      "giam_sat",
+      "thi_cong"
+     ],
+     "ghi_chu": "(Ký, ghi rõ họ tên, chức vụ)"
+    }
+   ],
+   "version": 2
+  },
+  {
+   "id": "thay_doi_tk",
+   "ten": "Danh mục các thay đổi thiết kế",
+   "phu_luc": null,
+   "lap": "mot",
+   "khoi": [
+    {
+     "id": "tieu_de",
+     "loai": "tieu_de",
+     "khoa": true,
+     "dong": [
+      "DANH MỤC CÁC THAY ĐỔI THIẾT KẾ",
+      "TRONG QUÁ TRÌNH THI CÔNG XÂY DỰNG"
+     ]
+    },
+    {
+     "id": "cong_trinh",
+     "loai": "doan",
+     "khoa": true,
+     "chu": "Công trình: {cong_trinh.ten}\nĐịa điểm xây dựng: {cong_trinh.dia_diem}"
+    },
+    {
+     "id": "bang",
+     "loai": "bang",
+     "khoa": true,
+     "nguon": "thay_doi",
+     "cot": [
+      {
+       "ten": "STT",
+       "truong": "stt",
+       "rong": 7
+      },
+      {
+       "ten": "Nội dung thay đổi",
+       "truong": "noi_dung",
+       "rong": 40
+      },
+      {
+       "ten": "Lý do",
+       "truong": "ly_do",
+       "rong": 22
+      },
+      {
+       "ten": "Văn bản chấp thuận/ phê duyệt",
+       "truong": "van_ban",
+       "rong": 27
+      }
+     ]
+    },
+    {
+     "id": "chu_ky",
+     "loai": "chu_ky",
+     "khoa": true,
+     "khoan_luat": [
+      ""
+     ],
+     "ben": [
+      "chu_dau_tu",
+      "giam_sat",
+      "thi_cong"
+     ],
+     "ghi_chu": "(Ký, ghi rõ họ tên, chức vụ)"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "id": "bb_nt_hoan_thanh",
+   "ten": "Biên bản nghiệm thu hoàn thành công trình đưa vào sử dụng",
+   "phu_luc": null,
+   "luat": "Điều 24 Nghị định 207/2026/NĐ-CP",
+   "lap": "mot",
+   "khoi": [
+    {
+     "id": "quoc_hieu",
+     "loai": "quoc_hieu",
+     "khoa": true,
+     "co_quan": "",
+     "so_hieu": "{so_hieu}",
+     "dia_danh": "{cong_trinh.dia_danh}, {ngay_lap|ngay_dai}"
+    },
+    {
+     "id": "tieu_de",
+     "loai": "tieu_de",
+     "khoa": true,
+     "dong": [
+      "BIÊN BẢN NGHIỆM THU HOÀN THÀNH",
+      "{ht.doi_tuong_tieu_de|hoa} ĐƯA VÀO SỬ DỤNG"
+     ]
+    },
+    {
+     "id": "cong_trinh",
+     "loai": "doan",
+     "khoa": true,
+     "chu": "Công trình: {cong_trinh.ten}\nĐịa điểm xây dựng: {cong_trinh.dia_diem}"
+    },
+    {
+     "id": "a",
+     "loai": "doan",
+     "khoa": true,
+     "khoan_luat": [
+      "Đ24.5.a"
+     ],
+     "chu": "1. Tên hạng mục công trình, công trình xây dựng được nghiệm thu: {ht.doi_tuong}."
+    },
+    {
+     "id": "b",
+     "loai": "doan",
+     "khoa": true,
+     "khoan_luat": [
+      "Đ24.5.b"
+     ],
+     "chu": "2. Thời gian nghiệm thu: {cong_trinh.ngay_nt_hoan_thanh|ngay_dai}. Địa điểm nghiệm thu: {ht.dia_diem}."
+    },
+    {
+     "id": "thanh_phan",
+     "loai": "thanh_phan",
+     "khoa": true,
+     "khoan_luat": [
+      "Đ24.5.c",
+      "Đ24.6"
+     ],
+     "tieu_de": "3. Thành phần ký biên bản nghiệm thu:",
+     "ben": [
+      "chu_dau_tu",
+      "giam_sat",
+      "thi_cong",
+      "thiet_ke"
+     ],
+     "kieu": "ht"
+    },
+    {
+     "id": "can_cu",
+     "loai": "danh_sach",
+     "khoa": true,
+     "tieu_de": "4. Căn cứ nghiệm thu:",
+     "nguon": "can_cu_nt"
+    },
+    {
+     "id": "d",
+     "loai": "doan",
+     "khoa": true,
+     "khoan_luat": [
+      "Đ24.5.d"
+     ],
+     "chu": "5. Đánh giá về việc đáp ứng các điều kiện nghiệm thu theo quy định tại khoản 1 Điều 24 Nghị định số 207/2026/NĐ-CP và sự phù hợp của công trình đã được thi công xây dựng so với yêu cầu thiết kế, chỉ dẫn kỹ thuật và các yêu cầu khác của hợp đồng xây dựng:\na) Các công việc xây dựng đã được thi công đầy đủ theo hồ sơ thiết kế xây dựng được phê duyệt: {ht.dk_a}\nb) Công tác nghiệm thu công việc xây dựng, bộ phận, giai đoạn trong quá trình thi công được thực hiện đầy đủ theo quy định tại Điều 22, Điều 23 Nghị định số 207/2026/NĐ-CP: {ht.dk_b}\nc) Kết quả thí nghiệm, quan trắc, kiểm tra, kiểm định, thử nghiệm, chạy thử bảo đảm các yêu cầu kỹ thuật theo quy định của thiết kế xây dựng: {ht.dk_c}\nd) Tuân thủ các quy định của pháp luật về phòng cháy, chữa cháy và cứu nạn, cứu hộ, bảo vệ môi trường trong thi công xây dựng công trình và quy định của pháp luật chuyên ngành khác có liên quan: {ht.dk_d}\nSự phù hợp so với yêu cầu thiết kế, chỉ dẫn kỹ thuật và các yêu cầu khác của hợp đồng xây dựng: {ht.danh_gia}"
+    },
+    {
+     "id": "dd",
+     "loai": "doan",
+     "khoa": true,
+     "khoan_luat": [
+      "Đ24.5.đ"
+     ],
+     "chu": "6. Đánh giá sự phù hợp của việc thi công xây dựng công trình theo thiết kế đã được thẩm định về phòng cháy và chữa cháy: {ht.pccc}"
+    },
+    {
+     "id": "e",
+     "loai": "doan",
+     "khoa": true,
+     "khoan_luat": [
+      "Đ24.5.e"
+     ],
+     "chu": "7. Kết luận nghiệm thu: {ht.ket_luan}{ht.ket_luan_dk|tuy}"
+    },
+    {
+     "id": "g",
+     "loai": "doan",
+     "khoa": true,
+     "khoan_luat": [
+      "Đ24.5.g"
+     ],
+     "chu": "8. Thời điểm tính bảo hành: {cong_trinh.ngay_nt_hoan_thanh|ngay}; thời gian bảo hành công trình: {cong_trinh.bao_hanh_thang} tháng{cong_trinh.bh_tb|tuy}."
+    },
+    {
+     "id": "i",
+     "loai": "doan",
+     "khoa": true,
+     "khoan_luat": [
+      "Đ24.5.i"
+     ],
+     "chu": "9. Phụ lục kèm theo: Bảng tổng hợp khối lượng hoàn thành{ht.phu_luc_ton_tai|tuy}."
+    },
+    {
+     "id": "chu_ky",
+     "loai": "chu_ky",
+     "khoa": true,
+     "khoan_luat": [
+      "Đ24.5.h"
+     ],
+     "ben": [
+      "chu_dau_tu",
+      "giam_sat",
+      "thi_cong",
+      "thiet_ke"
+     ],
+     "ghi_chu": "(Ký, ghi rõ họ tên, chức vụ và đóng dấu)",
+     "kieu": "ht"
+    }
+   ],
+   "version": 3
+  },
+  {
+   "id": "ton_tai",
+   "ten": "Phụ lục các tồn tại cần sửa chữa, khắc phục",
+   "phu_luc": null,
+   "lap": "mot",
+   "khoi": [
+    {
+     "id": "tieu_de",
+     "loai": "tieu_de",
+     "khoa": true,
+     "dong": [
+      "PHỤ LỤC CÁC TỒN TẠI CẦN SỬA CHỮA, KHẮC PHỤC"
+     ]
+    },
+    {
+     "id": "cong_trinh",
+     "loai": "doan",
+     "khoa": true,
+     "chu": "Công trình: {cong_trinh.ten}\nĐịa điểm xây dựng: {cong_trinh.dia_diem}"
+    },
+    {
+     "id": "bang",
+     "loai": "bang",
+     "khoa": true,
+     "nguon": "ton_tai",
+     "cot": [
+      {
+       "ten": "STT",
+       "truong": "stt",
+       "rong": 7
+      },
+      {
+       "ten": "Nội dung tồn tại",
+       "truong": "noi_dung",
+       "rong": 45
+      },
+      {
+       "ten": "Đơn vị khắc phục",
+       "truong": "don_vi",
+       "rong": 22
+      },
+      {
+       "ten": "Thời hạn",
+       "truong": "thoi_han",
+       "rong": 22
+      }
+     ]
+    },
+    {
+     "id": "chu_ky",
+     "loai": "chu_ky",
+     "khoa": true,
+     "khoan_luat": [
+      ""
+     ],
+     "ben": [
+      "chu_dau_tu",
+      "giam_sat",
+      "thi_cong"
+     ],
+     "ghi_chu": "(Ký, ghi rõ họ tên, chức vụ)"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "id": "danh_muc_bv",
+   "ten": "Danh mục bản vẽ hoàn công",
+   "phu_luc": null,
+   "luat": "mục III.2 Phụ lục VII Nghị định 207/2026/NĐ-CP",
+   "lap": "mot",
+   "version": 1,
+   "khoi": [
+    {
+     "id": "tieu_de",
+     "loai": "tieu_de",
+     "khoa": true,
+     "dong": [
+      "DANH MỤC BẢN VẼ HOÀN CÔNG"
+     ]
+    },
+    {
+     "id": "cong_trinh",
+     "loai": "doan",
+     "khoa": true,
+     "chu": "Công trình: {cong_trinh.ten}\nĐịa điểm xây dựng: {cong_trinh.dia_diem}"
+    },
+    {
+     "id": "bang",
+     "loai": "bang",
+     "khoa": true,
+     "nguon": "ban_ve",
+     "cot": [
+      {
+       "ten": "STT",
+       "truong": "stt",
+       "rong": 7
+      },
+      {
+       "ten": "Số hiệu bản vẽ",
+       "truong": "so_hieu",
+       "rong": 20
+      },
+      {
+       "ten": "Tên bản vẽ",
+       "truong": "ten",
+       "rong": 50
+      },
+      {
+       "ten": "Ghi chú",
+       "truong": "ghi_chu",
+       "rong": 19
+      }
+     ]
+    },
+    {
+     "id": "chu_ky",
+     "loai": "chu_ky",
+     "khoa": true,
+     "khoan_luat": [
+      ""
+     ],
+     "ben": [
+      "giam_sat",
+      "thi_cong"
+     ],
+     "ghi_chu": "(Ký, ghi rõ họ tên, chức vụ)"
+    }
+   ]
+  },
+  {
+   "id": "khung_ten_hc",
+   "ten": "Khung tên bản vẽ hoàn công",
+   "phu_luc": "Phụ lục IIb Nghị định 207/2026/NĐ-CP",
+   "lap": "mot",
+   "khoi": [
+    {
+     "id": "khung",
+     "loai": "khung_ten",
+     "khoa": true,
+     "khoan_luat": [
+      "PL.IIb"
+     ],
+     "dong": [
+      "{ben.thi_cong.ten|hoa}",
+      "BẢN VẼ HOÀN CÔNG\nNgày ..... tháng ..... năm ....."
+     ],
+     "o": [
+      {
+       "nhan": "Người lập\n(Ghi rõ họ tên, chức vụ, chữ ký)",
+       "ten": "{ben.thi_cong.nguoi_lap|tuy}"
+      },
+      {
+       "nhan": "Chỉ huy trưởng công trình hoặc giám đốc dự án\n(Ghi rõ họ tên, chữ ký)",
+       "ten": "{ben.thi_cong.chi_huy_truong|tuy}"
+      },
+      {
+       "nhan": "Tư vấn giám sát trưởng\n(Ghi rõ họ tên, chức vụ, chữ ký)",
+       "ten": "{ben.giam_sat.giam_sat_truong|tuy}"
+      }
+     ],
+     "o_mau2": [
+      {
+       "nhan": "Người lập\n(Ghi rõ họ tên, chức vụ, chữ ký)",
+       "ten": "{ben.thi_cong.nguoi_lap|tuy}"
+      },
+      {
+       "nhan": "Chỉ huy trưởng hoặc giám đốc dự án của nhà thầu phụ\n(Ghi rõ họ tên, chữ ký)",
+       "ten": "{ben.thau_phu.chi_huy_truong|tuy}"
+      },
+      {
+       "nhan": "Chỉ huy trưởng hoặc giám đốc dự án của nhà thầu chính\n(Ghi rõ họ tên, chữ ký)",
+       "ten": "{ben.thi_cong.chi_huy_truong|tuy}"
+      },
+      {
+       "nhan": "Tư vấn giám sát trưởng\n(Ghi rõ họ tên, chức vụ, chữ ký )",
+       "ten": "{ben.giam_sat.giam_sat_truong|tuy}"
+      }
+     ]
+    }
+   ],
+   "version": 3,
+   "ghi_chu": "Tự chọn Mẫu dấu số 1, hoặc Mẫu dấu số 2 khi có nhà thầu phụ (hợp đồng thầu chính/thầu phụ, EPC, chìa khóa trao tay). In ra giấy decal để dán, hoặc làm khung tên khi vẽ lại bản vẽ hoàn công."
+  },
+  {
+   "id": "bb_ban_giao",
+   "ten": "Biên bản bàn giao hồ sơ cho đơn vị quản lý, sử dụng",
+   "phu_luc": null,
+   "lap": "mot",
+   "khoi": [
+    {
+     "id": "quoc_hieu",
+     "loai": "quoc_hieu",
+     "khoa": true,
+     "co_quan": "",
+     "so_hieu": "{so_hieu}",
+     "dia_danh": "{cong_trinh.dia_danh}, {ngay_lap|ngay_dai}"
+    },
+    {
+     "id": "tieu_de",
+     "loai": "tieu_de",
+     "khoa": true,
+     "dong": [
+      "BIÊN BẢN BÀN GIAO HỒ SƠ CÔNG TRÌNH",
+      "CHO ĐƠN VỊ QUẢN LÝ, SỬ DỤNG"
+     ]
+    },
+    {
+     "id": "cong_trinh",
+     "loai": "doan",
+     "khoa": true,
+     "chu": "Công trình: {cong_trinh.ten}\nĐịa điểm xây dựng: {cong_trinh.dia_diem}"
+    },
+    {
+     "id": "thanh_phan",
+     "loai": "thanh_phan",
+     "khoa": true,
+     "tieu_de": "Thành phần:",
+     "ben": [
+      "chu_dau_tu",
+      "quan_ly"
+     ]
+    },
+    {
+     "id": "noi_dung",
+     "loai": "doan",
+     "khoa": true,
+     "chu": "Bên giao bàn giao cho bên nhận hồ sơ công trình theo danh mục dưới đây (Phụ lục X Nghị định 207/2026/NĐ-CP)."
+    },
+    {
+     "id": "bang",
+     "loai": "bang",
+     "khoa": true,
+     "nguon": "danh_muc.pl10",
+     "cot": [
+      {
+       "ten": "STT",
+       "truong": "so",
+       "rong": 7
+      },
+      {
+       "ten": "Tên hồ sơ, tài liệu",
+       "truong": "ten",
+       "rong": 52
+      },
+      {
+       "ten": "Bản gốc/ sao",
+       "truong": "ban",
+       "rong": 12
+      },
+      {
+       "ten": "Ghi chú",
+       "truong": "ghi_chu",
+       "rong": 25
+      }
+     ]
+    },
+    {
+     "id": "chu_ky",
+     "loai": "chu_ky",
+     "khoa": true,
+     "khoan_luat": [
+      ""
+     ],
+     "ben": [
+      "chu_dau_tu",
+      "quan_ly"
+     ],
+     "ghi_chu": "(Ký, ghi rõ họ tên, chức vụ)"
+    }
+   ],
+   "version": 1
+  }
+ ],
+ "can_cu_mac_dinh": [
+  "Luật Xây dựng số 135/2025/QH15",
+  "Nghị định số 207/2026/NĐ-CP ngày 15/6/2026 của Chính phủ quy định chi tiết một số điều của Luật Xây dựng về quản lý chất lượng, thi công xây dựng và bảo trì công trình xây dựng",
+  "Quyết định số {cong_trinh.qd_duyet} phê duyệt dự án/Báo cáo kinh tế - kỹ thuật đầu tư xây dựng công trình",
+  "Hợp đồng thi công xây dựng số {hop_dong.so} ngày {hop_dong.ngay|ngay}",
+  "Hồ sơ thiết kế bản vẽ thi công, chỉ dẫn kỹ thuật được duyệt và các tiêu chuẩn, quy chuẩn áp dụng"
+ ]
+}

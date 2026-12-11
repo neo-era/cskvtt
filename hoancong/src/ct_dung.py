@@ -280,10 +280,21 @@ def kiem_tra(d, giu_wb=False):
     if d['ton_tai']:                                          # Dieu 24.3: nghiem thu co dieu kien
         if 'có điều kiện' not in (d['ht'].get('ket_luan') or ''):
             loi.append('Nghiệm thu hoàn thành: có tồn tại → kết luận phải ghi "nghiệm thu có điều kiện"')
-        if not (d['ht'].get('pham_vi') or '').strip():
-            loi.append('Nghiệm thu hoàn thành: có tồn tại → phải ghi phạm vi sử dụng trong thời gian khắc phục')
+        if not (d['ht'].get('pham_vi') or '').strip():          # khoan 3 Dieu 24: gioi han pham vi su dung (neu co)
+            canh.append('Nghiệm thu có điều kiện: chưa ghi giới hạn phạm vi sử dụng công trình (khoản 3 Điều 24 — ghi nếu có)')
         if any(not (x.get('thoi_han') or '').strip() for x in d['ton_tai']):
             loi.append('Nghiệm thu hoàn thành: mỗi tồn tại phải có thời hạn khắc phục')
+    try: bh = float(d['cong_trinh'].get('bao_hanh_thang') or 0)
+    except (TypeError, ValueError): bh = 0
+    if bh < 12: canh.append('Thời gian bảo hành %g tháng — tối thiểu 12 tháng (24 tháng với công trình cấp đặc biệt, cấp I) theo khoản 5 Điều 32 NĐ 207/2026' % bh)
+    for i, dt in enumerate(d['dot'], 1):                      # khoan 3 Dieu 22: nghiem thu trong 24 gio tu khi nhan de nghi
+        dn, n = dt.get('ngay_de_nghi') or '', dt.get('ngay') or ''
+        if dn and n and dn < n:
+            import datetime as _d
+            try:
+                if (_d.date.fromisoformat(n[:10]) - _d.date.fromisoformat(dn[:10])).days > 1:
+                    canh.append('Đợt %d: ngày nghiệm thu cách ngày đề nghị quá 24 giờ (khoản 3 Điều 22 NĐ 207/2026)' % i)
+            except ValueError: pass
     dm = M.doc_json('ct_danhmuc.json'); chua = []
     for nh in dm['pl7']:
         for m in nh['muc']:
@@ -333,6 +344,7 @@ def ctx_dot(base, d, i, dt, mid):
 
 def ctx_lo(base, i, lo):
     lo2 = dict(lo); lo2['dong'] = [dict(x, stt=j) for j, x in enumerate(lo.get('dong') or [], 1)]
+    lo2['yeu_cau_khac'] = (lo.get('yeu_cau_khac') or '').strip() or 'Không.'
     return dict(base, lo=lo2, _nhan='lô %d' % i, ngay_lap=lo.get('ngay') or '', nam_lap=(lo.get('ngay') or '')[:4], so_hieu=lo.get('so_hieu') or 'Số: ……/BB')
 
 

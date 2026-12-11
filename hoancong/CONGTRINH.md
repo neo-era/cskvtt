@@ -135,3 +135,11 @@ NÊN (nhận): "Đã lưu hh:mm", báo xung đột 2 tab; ô ngày `type=date`, 
     - **C2:** đã sửa câu chữ tiêu chí 2 cho khớp cách kiểm trong `test_ct.py`;
     - **C3:** thử nhập ≥ 2 file dự toán G8/GXD thật.
   - Đã áp góp ý NÊN: tên bộ nhớ đệm vỏ ứng dụng (`sw.js`) đổi theo từng bản dựng.
+- **12/12/2026 — C1 đối chiếu bản NĐ 207/2026 có chữ ký (anh Lâm gửi):**
+  - **Phụ lục VII, Phụ lục X** (trang 91–93, 97): 42/42 mục khớp nguyên văn. Sửa tên nhóm III thành "HỒ SƠ QUẢN LÝ THI CÔNG XÂY DỰNG CÔNG TRÌNH" (bản cũ ghi thừa "CHẤT LƯỢNG"). III.14 khớp. Đổi cờ `nguyen_van` thành true.
+  - **Đ14.6:** thêm khối "Các yêu cầu khác"; tiêu đề khối thành phần đổi thành "Thành phần ký biên bản nghiệm thu".
+  - **Đ22:** khớp. Thêm cảnh báo khi nghiệm thu muộn hơn 24 giờ sau ngày đề nghị (khoản 3).
+  - **Đ24:** khoản 1 a–d, khoản 5, khoản 6 khớp. Điểm d bổ sung "hạng mục công trình, ". Khoản 3: giới hạn phạm vi sử dụng chỉ ghi "nếu có" (chuyển từ lỗi sang cảnh báo).
+  - **Đ32.5:** bảo hành tối thiểu 12 tháng (24 tháng với cấp đặc biệt/cấp I) → thêm cảnh báo.
+  - **PL IIb Mẫu số 1, Mẫu số 2:** khớp.
+  - Test: `test_ct` 79/79, Playwright 29/29.

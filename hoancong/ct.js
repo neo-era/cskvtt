@@ -89,7 +89,7 @@
     ngay_nt_hoan_thanh: 'ngày nghiệm thu hoàn thành', bao_hanh_thang: 'thời gian bảo hành', so: 'số', ngay: 'ngày', gia_tri: 'giá trị', ten_cong_viec: 'tên công việc',
     gio_bat_dau: 'giờ bắt đầu', gio_ket_thuc: 'giờ kết thúc', ket_luan: 'kết luận', doi_tuong: 'tên, quy mô công trình được nghiệm thu', danh_gia: 'đánh giá sự phù hợp', pccc: 'phòng cháy chữa cháy',
     dk_a: 'điều kiện a (thi công đủ theo thiết kế)', dk_b: 'điều kiện b (đã nghiệm thu công việc)', dk_c: 'điều kiện c (kết quả thí nghiệm, đo kiểm, chạy thử)', dk_d: 'điều kiện d (PCCC, môi trường)',
-    pham_vi: 'phạm vi sử dụng khi còn tồn tại', so_de_nghi: 'số văn bản đề nghị', ngay_de_nghi: 'ngày văn bản đề nghị', goi_thau: 'gói thầu'};
+    pham_vi: 'giới hạn phạm vi sử dụng', so_de_nghi: 'số văn bản đề nghị', ngay_de_nghi: 'ngày văn bản đề nghị', goi_thau: 'gói thầu'};
   function tenTruong(t) {
     const p = t.split('.'), cuoi = NHAN[p[p.length - 1]] || p[p.length - 1];
     if (p[0] === 'ben' && S.init) return (S.init.ten_ben[p[1]] || p[1]).replace(/^Đại diện /, '') + ': ' + cuoi;
@@ -416,7 +416,8 @@
         el('td', {}, el('button', {class: 'xoa', type: 'button', 'aria-label': 'Xoá dòng vật tư', text: '✕', onclick: () => { lo.dong.splice(j, 1); doi(); veMain(); }})))));
       ds.append(el('div', {class: 'ct-dot'}, el('header', {}, el('b', {text: 'Lô ' + (i + 1)}), el('button', {class: 'btn ghost small', type: 'button', text: 'Xoá lô', onclick: () => { if (confirm('Xoá lô ' + (i + 1) + '?')) { S.d.vat_lieu.splice(i, 1); doi(); veMain(); } }})),
         el('div', {class: 'ct-grid'}, truong('vat_lieu.' + i + '.ten', 'Tên lô (vd Đèn LED 100W và cáp)', {full: true}), truong('vat_lieu.' + i + '.ngay', 'Ngày nghiệm thu', {loai: 'date'}), truong('vat_lieu.' + i + '.dia_diem', 'Địa điểm'),
-          truong('vat_lieu.' + i + '.ket_luan', 'Kết luận', {full: true}), truong('vat_lieu.' + i + '.so_hieu', 'Số hiệu biên bản (tuỳ chọn)')),
+          truong('vat_lieu.' + i + '.ket_luan', 'Kết luận', {full: true}), truong('vat_lieu.' + i + '.so_hieu', 'Số hiệu biên bản (tuỳ chọn)'),
+          truong('vat_lieu.' + i + '.yeu_cau_khac', 'Các yêu cầu khác (nếu có; trống = "Không.")', {full: true})),
         el('div', {class: 'ct-tbl', style: 'margin-top:10px'}, el('table', {}, el('thead', {}, el('tr', {}, ...['Tên, chủng loại', 'Xuất xứ', 'Đơn vị', 'Khối lượng', 'Số sê-ri / lô', ''].map(t => el('th', {text: t})))), tb)),
         el('div', {class: 'ct-hang'}, el('button', {class: 'btn ghost small', type: 'button', text: '+ Vật tư', onclick: () => { lo.dong.push({ten: '', xuat_xu: '', dv: '', kl: null, seri: ''}); doi(); veMain(); }}))));
     });
@@ -490,7 +491,7 @@
         truong('ht.dk_d', 'd) Tuân thủ quy định về PCCC, cứu nạn cứu hộ, bảo vệ môi trường và pháp luật chuyên ngành', {full: true, loai: 'textarea', dong: 2}),
         truong('ht.danh_gia', 'Sự phù hợp so với yêu cầu thiết kế, chỉ dẫn kỹ thuật, hợp đồng (điểm d)', {full: true, loai: 'textarea', dong: 2}),
         pccc, kl,
-        tt ? truong('ht.pham_vi', 'Phạm vi sử dụng trong thời gian khắc phục tồn tại (bắt buộc khi có tồn tại)', {full: true, ph: 'toàn tuyến, trừ các trụ …'}) : null),
+        tt ? truong('ht.pham_vi', 'Giới hạn phạm vi sử dụng công trình khi còn tồn tại (nếu có — khoản 3 Điều 24)', {full: true, ph: 'toàn tuyến, trừ các trụ …'}) : null),
       dsDon('thay_doi', [['noi_dung', 'Nội dung thay đổi thiết kế'], ['ly_do', 'Lý do'], ['van_ban', 'Văn bản chấp thuận/phê duyệt']], 'Danh mục các thay đổi thiết kế (PL VII mục III.1)', {noi_dung: '', ly_do: '', van_ban: ''}),
       dsDon('ton_tai', [['noi_dung', 'Nội dung tồn tại'], ['don_vi', 'Đơn vị khắc phục'], ['thoi_han', 'Thời hạn khắc phục']], 'Phụ lục các tồn tại cần sửa chữa, khắc phục — có tồn tại thì là nghiệm thu có điều kiện (khoản 3 Điều 24)', {noi_dung: '', don_vi: '', thoi_han: ''}),
       dsDon('ban_ve', [['so_hieu', 'Số hiệu bản vẽ'], ['ten', 'Tên bản vẽ'], ['ghi_chu', 'Ghi chú']], 'Danh mục bản vẽ hoàn công (PL VII mục III.2)', {so_hieu: '', ten: '', ghi_chu: ''})));

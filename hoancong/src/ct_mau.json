@@ -28,7 +28,7 @@
     {
      "id": "thong_tin",
      "loai": "doan",
-     "chu": "Địa điểm: {cong_trinh.dia_diem}\nChủ đầu tư: {ben.chu_dau_tu.ten}\nNhà thầu thi công: {ben.thi_cong.ten}",
+     "chu": "Địa điểm: {cong_trinh.dia_diem}\nChủ đầu tư: {ben.chu_dau_tu.ten}\nNhà thầu thi công: {ben.thi_cong.ten}\n{cong_trinh.goi_bia|tuy}\n{cong_trinh.hd_bia|tuy}",
      "can": "giua"
     },
     {
@@ -39,7 +39,7 @@
      "nghieng": true
     }
    ],
-   "version": 1
+   "version": 2
   },
   {
    "id": "danh_muc",
@@ -78,12 +78,12 @@
       {
        "ten": "Tên hồ sơ, tài liệu",
        "truong": "ten",
-       "rong": 38
+       "rong": 34
       },
       {
        "ten": "Số, ngày văn bản",
        "truong": "so_ngay",
-       "rong": 16
+       "rong": 15
       },
       {
        "ten": "Bản gốc/ sao",
@@ -91,19 +91,24 @@
        "rong": 9
       },
       {
+       "ten": "Bản điện tử",
+       "truong": "dien_tu",
+       "rong": 9
+      },
+      {
        "ten": "Số trang",
        "truong": "so_trang",
-       "rong": 7
+       "rong": 9
       },
       {
        "ten": "Ghi chú",
        "truong": "ghi_chu",
-       "rong": 23
+       "rong": 13
       }
      ]
     }
    ],
-   "version": 1
+   "version": 2
   },
   {
    "id": "danh_muc_ql",
@@ -140,27 +145,27 @@
       {
        "ten": "Tên hồ sơ, tài liệu",
        "truong": "ten",
-       "rong": 45
+       "rong": 38
       },
       {
        "ten": "Số, ngày văn bản",
        "truong": "so_ngay",
-       "rong": 17
+       "rong": 16
       },
       {
        "ten": "Bản gốc/ sao",
        "truong": "ban",
-       "rong": 9
+       "rong": 10
       },
       {
        "ten": "Ghi chú",
        "truong": "ghi_chu",
-       "rong": 18
+       "rong": 25
       }
      ]
     }
    ],
-   "version": 2
+   "version": 3
   },
   {
    "id": "de_nghi_nt",
@@ -192,8 +197,8 @@
      "khoan_luat": [
       "Đ22.3"
      ],
-     "chu": "Kính gửi: {ben.giam_sat.ten}",
-     "can": "giua"
+     "chu": "Kính gửi:\n- {ben.chu_dau_tu.ten};\n- {ben.giam_sat.ten}.",
+     "can": "trai"
     },
     {
      "id": "cong_trinh",
@@ -252,9 +257,17 @@
      ],
      "ghi_chu": "(Ký, ghi rõ họ tên, chức vụ)",
      "kieu": "dai_dien"
+    },
+    {
+     "id": "noi_nhan",
+     "loai": "doan",
+     "chu": "Nơi nhận:\n- Như trên;\n- Lưu: VT.",
+     "co": 11,
+     "nghieng": false
     }
    ],
-   "version": 1
+   "version": 2,
+   "luat": "khoản 3 Điều 22 Nghị định 207/2026/NĐ-CP"
   },
   {
    "id": "bb_nt_cong_viec",
@@ -315,7 +328,8 @@
      "tieu_de": "3. Thành phần ký biên bản nghiệm thu:",
      "ben": [
       "giam_sat",
-      "thi_cong"
+      "thi_cong",
+      "thau_phu"
      ],
      "kieu": "truc_tiep"
     },
@@ -327,7 +341,7 @@
       "Đ22.2"
      ],
      "tieu_de": "4. Căn cứ nghiệm thu:",
-     "nguon": "can_cu_nt"
+     "nguon": "dot.can_cu"
     },
     {
      "id": "danh_gia",
@@ -392,13 +406,14 @@
      ],
      "ben": [
       "giam_sat",
-      "thi_cong"
+      "thi_cong",
+      "thau_phu"
      ],
      "ghi_chu": "(Ký, ghi rõ họ tên, chức vụ)",
      "kieu": "truc_tiep"
     }
    ],
-   "version": 2
+   "version": 3
   },
   {
    "id": "bb_vat_lieu",
@@ -535,7 +550,7 @@
      "kieu": "truc_tiep"
     }
    ],
-   "version": 1
+   "version": 2
   },
   {
    "id": "bang_kl",
@@ -567,40 +582,40 @@
       {
        "ten": "STT",
        "truong": "stt",
-       "rong": 7
+       "rong": 6
       },
       {
        "ten": "Nội dung công việc",
        "truong": "noi_dung",
-       "rong": 38
+       "rong": 30
       },
       {
        "ten": "Đơn vị",
        "truong": "dv",
-       "rong": 9
+       "rong": 8
       },
       {
        "ten": "KL thiết kế",
        "truong": "kl_tk",
-       "rong": 12,
+       "rong": 14,
        "so": true
       },
       {
        "ten": "KL thực tế",
        "truong": "kl_tt",
-       "rong": 12,
+       "rong": 14,
        "so": true
       },
       {
        "ten": "Chênh lệch",
        "truong": "chenh",
-       "rong": 11,
+       "rong": 14,
        "so": true
       },
       {
        "ten": "Ghi chú",
        "truong": "ghi_chu",
-       "rong": 7
+       "rong": 10
       }
      ]
     },
@@ -612,13 +627,14 @@
       ""
      ],
      "ben": [
+      "chu_dau_tu",
       "giam_sat",
       "thi_cong"
      ],
      "ghi_chu": "(Ký, ghi rõ họ tên, chức vụ)"
     }
    ],
-   "version": 1
+   "version": 2
   },
   {
    "id": "thay_doi_tk",
@@ -765,7 +781,7 @@
      "khoan_luat": [
       "Đ24.5.d"
      ],
-     "chu": "5. Đánh giá về việc đáp ứng các điều kiện nghiệm thu theo quy định tại khoản 1 Điều 24 Nghị định số 207/2026/NĐ-CP và sự phù hợp của công trình đã được thi công xây dựng so với yêu cầu thiết kế, chỉ dẫn kỹ thuật và các yêu cầu khác của hợp đồng xây dựng: {ht.danh_gia}"
+     "chu": "5. Đánh giá về việc đáp ứng các điều kiện nghiệm thu theo quy định tại khoản 1 Điều 24 Nghị định số 207/2026/NĐ-CP và sự phù hợp của công trình đã được thi công xây dựng so với yêu cầu thiết kế, chỉ dẫn kỹ thuật và các yêu cầu khác của hợp đồng xây dựng:\na) Các công việc xây dựng đã được thi công đầy đủ theo hồ sơ thiết kế xây dựng được phê duyệt: {ht.dk_a}\nb) Công tác nghiệm thu công việc xây dựng, bộ phận, giai đoạn trong quá trình thi công được thực hiện đầy đủ theo quy định tại Điều 22, Điều 23 Nghị định số 207/2026/NĐ-CP: {ht.dk_b}\nc) Kết quả thí nghiệm, quan trắc, kiểm tra, kiểm định, thử nghiệm, chạy thử bảo đảm các yêu cầu kỹ thuật theo quy định của thiết kế xây dựng: {ht.dk_c}\nd) Tuân thủ các quy định của pháp luật về phòng cháy, chữa cháy và cứu nạn, cứu hộ, bảo vệ môi trường trong thi công xây dựng công trình và quy định của pháp luật chuyên ngành khác có liên quan: {ht.dk_d}\nSự phù hợp so với yêu cầu thiết kế, chỉ dẫn kỹ thuật và các yêu cầu khác của hợp đồng xây dựng: {ht.danh_gia}"
     },
     {
      "id": "dd",
@@ -783,7 +799,7 @@
      "khoan_luat": [
       "Đ24.5.e"
      ],
-     "chu": "7. Kết luận nghiệm thu: {ht.ket_luan}"
+     "chu": "7. Kết luận nghiệm thu: {ht.ket_luan}{ht.ket_luan_dk|tuy}"
     },
     {
      "id": "g",
@@ -792,7 +808,7 @@
      "khoan_luat": [
       "Đ24.5.g"
      ],
-     "chu": "8. Thời điểm tính bảo hành: {cong_trinh.ngay_nt_hoan_thanh|ngay}; thời gian bảo hành: {cong_trinh.bao_hanh_thang} tháng."
+     "chu": "8. Thời điểm tính bảo hành: {cong_trinh.ngay_nt_hoan_thanh|ngay}; thời gian bảo hành công trình: {cong_trinh.bao_hanh_thang} tháng{cong_trinh.bh_tb|tuy}."
     },
     {
      "id": "i",
@@ -820,7 +836,7 @@
      "kieu": "ht"
     }
    ],
-   "version": 2
+   "version": 3
   },
   {
    "id": "ton_tai",
@@ -888,9 +904,74 @@
    "version": 1
   },
   {
+   "id": "danh_muc_bv",
+   "ten": "Danh mục bản vẽ hoàn công",
+   "phu_luc": null,
+   "luat": "mục III.2 Phụ lục VII Nghị định 207/2026/NĐ-CP",
+   "lap": "mot",
+   "version": 1,
+   "khoi": [
+    {
+     "id": "tieu_de",
+     "loai": "tieu_de",
+     "khoa": true,
+     "dong": [
+      "DANH MỤC BẢN VẼ HOÀN CÔNG"
+     ]
+    },
+    {
+     "id": "cong_trinh",
+     "loai": "doan",
+     "khoa": true,
+     "chu": "Công trình: {cong_trinh.ten}\nĐịa điểm xây dựng: {cong_trinh.dia_diem}"
+    },
+    {
+     "id": "bang",
+     "loai": "bang",
+     "khoa": true,
+     "nguon": "ban_ve",
+     "cot": [
+      {
+       "ten": "STT",
+       "truong": "stt",
+       "rong": 7
+      },
+      {
+       "ten": "Số hiệu bản vẽ",
+       "truong": "so_hieu",
+       "rong": 20
+      },
+      {
+       "ten": "Tên bản vẽ",
+       "truong": "ten",
+       "rong": 50
+      },
+      {
+       "ten": "Ghi chú",
+       "truong": "ghi_chu",
+       "rong": 19
+      }
+     ]
+    },
+    {
+     "id": "chu_ky",
+     "loai": "chu_ky",
+     "khoa": true,
+     "khoan_luat": [
+      ""
+     ],
+     "ben": [
+      "giam_sat",
+      "thi_cong"
+     ],
+     "ghi_chu": "(Ký, ghi rõ họ tên, chức vụ)"
+    }
+   ]
+  },
+  {
    "id": "khung_ten_hc",
    "ten": "Khung tên bản vẽ hoàn công",
-   "phu_luc": "Phụ lục IIb Nghị định 207/2026/NĐ-CP (Mẫu dấu 1)",
+   "phu_luc": "Phụ lục IIb Nghị định 207/2026/NĐ-CP",
    "lap": "mot",
    "khoi": [
     {
@@ -917,11 +998,29 @@
        "nhan": "Tư vấn giám sát trưởng\n(Ghi rõ họ tên, chức vụ, chữ ký)",
        "ten": "{ben.giam_sat.giam_sat_truong|tuy}"
       }
+     ],
+     "o_mau2": [
+      {
+       "nhan": "Người lập\n(Ghi rõ họ tên, chức vụ, chữ ký)",
+       "ten": "{ben.thi_cong.nguoi_lap|tuy}"
+      },
+      {
+       "nhan": "Chỉ huy trưởng hoặc giám đốc dự án của nhà thầu phụ\n(Ghi rõ họ tên, chữ ký)",
+       "ten": "{ben.thau_phu.chi_huy_truong|tuy}"
+      },
+      {
+       "nhan": "Chỉ huy trưởng hoặc giám đốc dự án của nhà thầu chính\n(Ghi rõ họ tên, chữ ký)",
+       "ten": "{ben.thi_cong.chi_huy_truong|tuy}"
+      },
+      {
+       "nhan": "Tư vấn giám sát trưởng\n(Ghi rõ họ tên, chức vụ, chữ ký )",
+       "ten": "{ben.giam_sat.giam_sat_truong|tuy}"
+      }
      ]
     }
    ],
-   "version": 2,
-   "ghi_chu": "Mẫu dấu số 1 — không áp dụng cho hợp đồng thầu chính/thầu phụ, EPC, chìa khóa trao tay (dùng Mẫu số 2). In ra giấy decal để dán, hoặc làm khung tên khi vẽ lại bản vẽ hoàn công."
+   "version": 3,
+   "ghi_chu": "Tự chọn Mẫu dấu số 1, hoặc Mẫu dấu số 2 khi có nhà thầu phụ (hợp đồng thầu chính/thầu phụ, EPC, chìa khóa trao tay). In ra giấy decal để dán, hoặc làm khung tên khi vẽ lại bản vẽ hoàn công."
   },
   {
    "id": "bb_ban_giao",
@@ -1015,8 +1114,8 @@
  ],
  "can_cu_mac_dinh": [
   "Luật Xây dựng số 135/2025/QH15",
-  "Nghị định số 207/2026/NĐ-CP ngày 15/6/2026 của Chính phủ quy định chi tiết một số nội dung về quản lý chất lượng, thi công xây dựng và bảo trì công trình xây dựng",
-  "Quyết định phê duyệt dự án/Báo cáo kinh tế - kỹ thuật số {cong_trinh.qd_duyet}",
+  "Nghị định số 207/2026/NĐ-CP ngày 15/6/2026 của Chính phủ quy định chi tiết một số điều của Luật Xây dựng về quản lý chất lượng, thi công xây dựng và bảo trì công trình xây dựng",
+  "Quyết định số {cong_trinh.qd_duyet} phê duyệt dự án/Báo cáo kinh tế - kỹ thuật đầu tư xây dựng công trình",
   "Hợp đồng thi công xây dựng số {hop_dong.so} ngày {hop_dong.ngay|ngay}",
   "Hồ sơ thiết kế bản vẽ thi công, chỉ dẫn kỹ thuật được duyệt và các tiêu chuẩn, quy chuẩn áp dụng"
  ]

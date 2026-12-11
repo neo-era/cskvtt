@@ -54,6 +54,13 @@ def ap_mau_rieng(mau, rieng, canh_bao):
             if k.get('khoa') and not str(s).strip(): canh_bao.append('%s: khối bắt buộc "%s" không để trống được — giữ chữ gốc' % (ten, i))
             else: k['chu'] = str(s)
         out.append(k)
+    ky = next((j for j, k in enumerate(out) if k['loai'] == 'chu_ky'), None)
+    if ky is not None:
+        sau = [k for k in out[ky + 1:] if k['id'] in them]
+        if sau:
+            canh_bao.append('%s: đoạn thêm không đặt sau khối chữ ký — đã đưa lên trước chữ ký' % ten)
+            out = [k for k in out if k not in sau]; ky = next(j for j, k in enumerate(out) if k['loai'] == 'chu_ky')
+            out[ky:ky] = sau
     return out
 
 
@@ -113,7 +120,11 @@ class Ve:
         self.r += 1
 
     def doan(self, k):
-        self.dong(self.t(k.get('chu', '')), dam=k.get('dam', False), nghieng=k.get('nghieng', False), can=k.get('can', 'trai'), co=k.get('co', CO))
+        dong = []
+        for ln in str(k.get('chu', '')).split('\n'):           # dong chi co truong |tuy ma rong -> bo dong
+            v = self.t(ln)
+            if v.strip() or '|tuy' not in ln: dong.append(v)
+        self.dong('\n'.join(dong), dam=k.get('dam', False), nghieng=k.get('nghieng', False), can=k.get('can', 'trai'), co=k.get('co', CO))
 
     def danh_sach(self, k):
         if k.get('tieu_de'): self.dong(self.t(k['tieu_de']))
@@ -133,7 +144,7 @@ class Ve:
         ben = self.ctx['ben']; chu = 'abcdefgh'; j = 0; kieu = k.get('kieu', 'dai_dien')
         for b in k['ben']:
             x = ben.get(b) or {}
-            if b == 'thiet_ke' and x.get('co') is False: continue
+            if b in M.TUY_CHON and x.get('co') is False: continue
             self.dong('%s) %s: %s' % (chu[j], M.TEN_BEN[b], self.t('{ben.%s.ten}' % b))); j += 1
             for vai, ten, cv in self._nguoi(b, kieu):
                 if vai == cv: self.dong('    - %s: Ông (Bà) %s' % (vai, self.t(ten)))
@@ -160,7 +171,7 @@ class Ve:
         self.r += 1
 
     def chu_ky(self, k):
-        ben = [b for b in k['ben'] if not (b == 'thiet_ke' and (self.ctx['ben'].get(b) or {}).get('co') is False)]
+        ben = [b for b in k['ben'] if not (b in M.TUY_CHON and (self.ctx['ben'].get(b) or {}).get('co') is False)]
         hang = [ben]                                     # 1 hang (toi da 5 ben) -> khoi ky nam tron 1 trang
         self.r += 1
         for h in hang:
@@ -182,8 +193,9 @@ class Ve:
         r = self.r
         for i, d in enumerate(k['dong']):
             self.o(r, 1, self.n, self.t(d), dam=(i == 0 or 'HOÀN CÔNG' in d), can='giua', co=12, vien=True); r += 1
-        nc = self.nhom_cot(len(k['o']))
-        for (c1, c2), o in zip(nc, k['o']):
+        oo = k['o_mau2'] if k.get('o_mau2') and (self.ctx['ben'].get('thau_phu') or {}).get('co') else k['o']   # Mau dau 2: co nha thau phu
+        nc = self.nhom_cot(len(oo))
+        for (c1, c2), o in zip(nc, oo):
             self.o(r, c1, c2, o['nhan'], can='giua', co=11, vien=True)
             for j in range(1, 5): self.o(r + j, c1, c2, '', vien=True, co=11)
             self.o(r + 5, c1, c2, self.t(o.get('ten', '')), dam=True, can='giua', co=11, vien=True)
@@ -211,6 +223,7 @@ def ve_mau(wb, mau, khoi, ctx, ten_sheet, thieu, da):
     pm = ws.page_margins; pm.left = 2.5 / 2.54; pm.right = 1.5 / 2.54; pm.top = pm.bottom = 2 / 2.54
     ws.print_area = 'A1:%s%d' % (L(V.n), max(1, V.r))
     chan = mau.get('phu_luc') or ('Mẫu tham khảo – nội dung theo %s' % mau['luat'] if mau.get('luat') else 'Mẫu tham khảo')
+    if mau['id'] == 'khung_ten_hc': chan += ' (Mẫu dấu %d)' % (2 if (ctx['ben'].get('thau_phu') or {}).get('co') else 1)
     if mau['id'] != 'bia':
         for hf in (ws.oddFooter, ws.evenFooter, ws.firstFooter):
             hf.left.text = chan; hf.left.font = FONT + ',Italic'; hf.left.size = 10
@@ -222,7 +235,7 @@ def bieu_mau_can_lap(d):
     dm = M.doc_json('ct_danhmuc.json'); can = {'bia', 'danh_muc', 'danh_muc_ql', 'bb_ban_giao'}
     for nh in dm['pl7']:
         for m in nh['muc']:
-            if d['danh_muc'].get(m['so'], {}).get('trang_thai', m['mac_dinh']) == 'app':
+            if M.trang_thai(d, m['so'], m)[0] == 'app':
                 can.update(m.get('mau', []))
     if d['vat_lieu']: can.add('bb_vat_lieu')
     return can
@@ -235,9 +248,25 @@ def kiem_tra(d):
         if st.get('trang_thai') == 'khong' and not (st.get('ly_do') or '').strip():
             loi.append('Danh mục %s: chọn "Không áp dụng" phải ghi lý do' % so)
     canh = ['Đối chiếu khối lượng: "%s" — tổng các đợt %s, thực tế %s' % x for x in M.doi_chieu_dot(d)]
+    if d['ton_tai']:                                          # Dieu 24.3: nghiem thu co dieu kien
+        if 'có điều kiện' not in (d['ht'].get('ket_luan') or ''):
+            loi.append('Nghiệm thu hoàn thành: có tồn tại → kết luận phải ghi "nghiệm thu có điều kiện"')
+        if not (d['ht'].get('pham_vi') or '').strip():
+            loi.append('Nghiệm thu hoàn thành: có tồn tại → phải ghi phạm vi sử dụng trong thời gian khắc phục')
+        if any(not (x.get('thoi_han') or '').strip() for x in d['ton_tai']):
+            loi.append('Nghiệm thu hoàn thành: mỗi tồn tại phải có thời hạn khắc phục')
+    dm = M.doc_json('ct_danhmuc.json'); chua = []
+    for nh in dm['pl7']:
+        for m in nh['muc']:
+            if M.trang_thai(d, m['so'], m)[0] == 'dinh_kem' and not (d['danh_muc'].get(m['so'], {}).get('so_ngay') or '').strip(): chua.append(m['so'])
+    if chua: canh.append('Danh mục: %d mục đính kèm chưa ghi số, ngày văn bản (%s)' % (len(chua), ', '.join(chua)))
+    if 'danh_muc_bv' in bieu_mau_can_lap(d) and not d.get('ban_ve'): canh.append('Chưa nhập danh mục bản vẽ hoàn công (mục 5)')
     thieu = []
     dung(d, None, thieu=thieu, canh_bao=canh)
-    return {'loi': loi, 'canh_bao': canh, 'thieu': _gom(thieu)}
+    g = _gom(thieu)
+    ky = [t for t in g if re.match(r'ben\.\w+\.(dai_dien|chuc_vu|nguoi_nt|chuc_vu_nt|giam_sat_truong|chi_huy_truong|chu_nhiem_tk|ten)$', t['truong'])]
+    if ky: loi.append('Người ký: còn %d ô trống (tên đơn vị, người ký, chức vụ) — điền đủ trước khi tạo (xem danh sách bên dưới)' % len(ky))
+    return {'loi': loi, 'canh_bao': canh, 'thieu': g}
 
 
 def _gom(thieu):
@@ -248,36 +277,56 @@ def _gom(thieu):
     return [{'truong': t, 'noi': n} for t, n in g.items()]
 
 
+def ngu_canh_goc(d):
+    return M.ngu_canh(d, {'can_cu_nt': list(d.get('can_cu') or []), 'danh_muc': {'pl7': M.dong_danh_muc(d, 'pl7'), 'pl10': M.dong_danh_muc(d, 'pl10')},
+                          'kl': M.dong_kl(d), 'thay_doi': [dict(x, stt=i) for i, x in enumerate(d['thay_doi'], 1)],
+                          'ton_tai': [dict(x, stt=i) for i, x in enumerate(d['ton_tai'], 1)],
+                          'ban_ve': [dict(x, stt=i) for i, x in enumerate(d.get('ban_ve') or [], 1)]})
+
+
+def ctx_dot(base, d, i, dt, mid):
+    """Ngu canh 1 dot (i tu 1) cho van ban de nghi / bien ban: ngay, so hieu rieng tung van ban."""
+    dt2 = dict(dt); dt2['ghi_khuat_lap'] = ' (công việc khuất lấp — nghiệm thu trước khi lấp)' if dt.get('khuat_lap') else ''
+    dt2['dong'] = M.dong_dot(d, dt)
+    dn_so = (dt.get('so_de_nghi') or '').strip(); dn_ngay = dt.get('ngay_de_nghi') or dt.get('ngay') or ''
+    cc = list(base['can_cu_nt'])
+    cc.append('Văn bản đề nghị nghiệm thu %sngày %s của %s' % (('số ' + dn_so + ' ') if dn_so else '', TR.dinh(dn_ngay, 'ngay') if dn_ngay else TR.CHAM, '{ben.thi_cong.ten}'))
+    if d['vat_lieu']: cc.append('Các biên bản nghiệm thu vật liệu, sản phẩm, thiết bị trước khi đưa vào sử dụng')
+    if (dt.get('ket_qua_tn') or '').strip(): cc.append(dt['ket_qua_tn'].strip())
+    cc.append('Nhật ký thi công xây dựng công trình')
+    dt2['can_cu'] = cc
+    if mid == 'de_nghi_nt':
+        return dict(base, dot=dt2, _nhan='đợt %d' % i, ngay_lap=dn_ngay, nam_lap=dn_ngay[:4], so_hieu=('Số: ' + dn_so) if dn_so else 'Số: ……/ĐNNT')
+    return dict(base, dot=dt2, _nhan='đợt %d' % i, ngay_lap=dt.get('ngay') or '', nam_lap=(dt.get('ngay') or '')[:4], so_hieu=dt.get('so_hieu') or 'Số: ……/BB')
+
+
+def ctx_lo(base, i, lo):
+    lo2 = dict(lo); lo2['dong'] = [dict(x, stt=j) for j, x in enumerate(lo.get('dong') or [], 1)]
+    return dict(base, lo=lo2, _nhan='lô %d' % i, ngay_lap=lo.get('ngay') or '', nam_lap=(lo.get('ngay') or '')[:4], so_hieu=lo.get('so_hieu') or 'Số: ……/BB')
+
+
 def dung(d, out, thieu=None, canh_bao=None):
     thieu = [] if thieu is None else thieu; canh_bao = [] if canh_bao is None else canh_bao
     MAU = {m['id']: m for m in doc_mau()['mau']}
     can = bieu_mau_can_lap(d)
     wb = openpyxl.Workbook(); wb.remove(wb.active); da = set()
-    can_cu = list(d.get('can_cu') or [])
-    base = M.ngu_canh(d, {'can_cu_nt': can_cu, 'danh_muc': {'pl7': M.dong_danh_muc(d, 'pl7'), 'pl10': M.dong_danh_muc(d, 'pl10')},
-                          'kl': M.dong_kl(d), 'thay_doi': [dict(x, stt=i) for i, x in enumerate(d['thay_doi'], 1)],
-                          'ton_tai': [dict(x, stt=i) for i, x in enumerate(d['ton_tai'], 1)]})
+    base = ngu_canh_goc(d)
     so = 0; khoi_cua = {}
     def khoi(mid):
         if mid not in khoi_cua: khoi_cua[mid] = ap_mau_rieng(MAU[mid], d['mau_rieng'].get(mid), canh_bao)
         return khoi_cua[mid]
     for mid in ['bia', 'danh_muc', 'danh_muc_ql', 'bb_vat_lieu', 'dot', 'bang_kl', 'thay_doi_tk',
-                'bb_nt_hoan_thanh', 'ton_tai', 'khung_ten_hc', 'bb_ban_giao']:
+                'bb_nt_hoan_thanh', 'ton_tai', 'danh_muc_bv', 'khung_ten_hc', 'bb_ban_giao']:
         if mid == 'dot':                                  # moi dot: van ban de nghi roi bien ban, lien nhau
             for i, dt in enumerate(d['dot'], 1):
-                dt2 = dict(dt); dt2['ghi_khuat_lap'] = ' (công việc khuất lấp — nghiệm thu trước khi lấp)' if dt.get('khuat_lap') else ''
-                dt2['dong'] = M.dong_dot(d, dt)
-                ctx = dict(base, dot=dt2, _nhan='đợt %d' % i, so_hieu=dt.get('so_hieu') or 'Số: ……/BB')
                 for m2, tn in (('de_nghi_nt', 'DeNghi'), ('bb_nt_cong_viec', 'BBNT')):
-                    if m2 in can: ve_mau(wb, MAU[m2], khoi(m2), ctx, 'D%02d-%s' % (i, tn), thieu, da)
+                    if m2 in can: ve_mau(wb, MAU[m2], khoi(m2), ctx_dot(base, d, i, dt, m2), 'D%02d-%s' % (i, tn), thieu, da)
             continue
         if mid not in can: continue
         mau = MAU[mid]
         if mau['lap'] == 'moi_lo':
             for i, lo in enumerate(d['vat_lieu'], 1):
-                lo2 = dict(lo); lo2['dong'] = [dict(x, stt=j) for j, x in enumerate(lo.get('dong') or [], 1)]
-                ctx = dict(base, lo=lo2, _nhan='lô %d' % i, so_hieu=lo.get('so_hieu') or 'Số: ……/BB')
-                ve_mau(wb, mau, khoi(mid), ctx, 'VL%02d-BBNT-VatLieu' % i, thieu, da)
+                ve_mau(wb, mau, khoi(mid), ctx_lo(base, i, lo), 'VL%02d-BBNT-VatLieu' % i, thieu, da)
         else:
             so += 1
             ve_mau(wb, mau, khoi(mid), dict(base), 'BIA' if mid == 'bia' else '%02d-%s' % (so, mau['id']), thieu, da)

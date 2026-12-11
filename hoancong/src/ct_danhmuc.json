@@ -43,7 +43,8 @@
      "so": "I.7",
      "ten": "Giấy phép xây dựng, trừ những trường hợp được miễn giấy phép xây dựng",
      "mac_dinh": "khong",
-     "ly_do": "Thuộc trường hợp được miễn giấy phép xây dựng"
+     "ly_do": "",
+     "goi_y": "Thuộc trường hợp được miễn giấy phép xây dựng theo điểm …, khoản …, Điều … Luật Xây dựng số 135/2025/QH15"
     },
     {
      "so": "I.8",
@@ -112,6 +113,7 @@
      "ten": "Bản vẽ hoàn công (có danh mục bản vẽ kèm theo)",
      "mac_dinh": "app",
      "mau": [
+      "danh_muc_bv",
       "khung_ten_hc"
      ]
     },
@@ -164,8 +166,9 @@
     {
      "so": "III.10",
      "ten": "Văn bản thỏa thuận, chấp thuận, xác nhận của các tổ chức, cơ quan nhà nước có thẩm quyền (nếu có) về:\na) Di dân vùng lòng hồ, khảo sát các di tích lịch sử, văn hóa;\nb) An toàn phòng cháy, chữa cháy;\nc) An toàn môi trường;\nd) An toàn lao động, an toàn vận hành hệ thống thiết bị công trình, thiết bị công nghệ;\nđ) Thực hiện Giấy phép xây dựng (đối với trường hợp phải có giấy phép xây dựng);\ne) Cho phép đấu nối với công trình hạ tầng kỹ thuật và các công trình khác có liên quan;\ng) Văn bản của cơ quan chuyên môn về xây dựng, quản lý phát triển đô thị về việc hoàn thành các công trình hạ tầng kỹ thuật có liên quan của dự án theo kế hoạch xây dựng nêu tại Báo cáo nghiên cứu khả thi đã được thẩm định, phê duyệt;\nh) Các văn bản khác theo quy định của pháp luật có liên quan",
-     "mac_dinh": "khong",
-     "ly_do": "Không có"
+     "mac_dinh": "dinh_kem",
+     "ly_do": "",
+     "goi_y": "Công trình chiếu sáng thường có: e) thỏa thuận đấu nối điện lực; h) giấy phép thi công trên đường bộ đang khai thác"
     },
     {
      "so": "III.11",
@@ -194,7 +197,7 @@
      "so": "III.14",
      "ten": "Văn bản thông báo của cơ quan có thẩm quyền quy định tại khoản 4 Điều 57 Luật Xây dựng số 135/2025/QH15 (nếu có)",
      "mac_dinh": "khong",
-     "ly_do": "Không thuộc trường hợp phải thông báo"
+     "ly_do": "Không thuộc diện kiểm tra công tác nghiệm thu theo khoản 1 Điều 25 Nghị định 207/2026/NĐ-CP"
     },
     {
      "so": "III.15",
@@ -262,7 +265,7 @@
    "so": "10",
    "ten": "Thông báo chấp thuận kết quả nghiệm thu hoàn thành hạng mục công trình, công trình xây dựng của cơ quan có thẩm quyền quy định tại khoản 4 Điều 57 Luật Xây dựng số 135/2025/QH15 (nếu có)",
    "mac_dinh": "khong",
-   "ly_do": "Không thuộc diện kiểm tra công tác nghiệm thu"
+   "ly_do": "Không thuộc diện kiểm tra công tác nghiệm thu theo khoản 1 Điều 25 Nghị định 207/2026/NĐ-CP"
   },
   {
    "so": "11",

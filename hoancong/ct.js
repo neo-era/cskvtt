@@ -71,17 +71,20 @@
     giam_sat_truong: 'giám sát trưởng', chi_huy_truong: 'chỉ huy trưởng', chu_nhiem_tk: 'chủ nhiệm thiết kế', nguoi_lap: 'người lập bản vẽ hoàn công',
     dia_diem: 'địa điểm', dia_danh: 'địa danh', loai_cap: 'loại, cấp công trình', qd_duyet: 'QĐ phê duyệt', ngay_khoi_cong: 'ngày khởi công', ngay_hoan_thanh: 'ngày hoàn thành',
     ngay_nt_hoan_thanh: 'ngày nghiệm thu hoàn thành', bao_hanh_thang: 'thời gian bảo hành', so: 'số', ngay: 'ngày', gia_tri: 'giá trị', ten_cong_viec: 'tên công việc',
-    gio_bat_dau: 'giờ bắt đầu', gio_ket_thuc: 'giờ kết thúc', ket_luan: 'kết luận', doi_tuong: 'đối tượng nghiệm thu', danh_gia: 'đánh giá', pccc: 'phòng cháy chữa cháy'};
+    gio_bat_dau: 'giờ bắt đầu', gio_ket_thuc: 'giờ kết thúc', ket_luan: 'kết luận', doi_tuong: 'tên, quy mô công trình được nghiệm thu', danh_gia: 'đánh giá sự phù hợp', pccc: 'phòng cháy chữa cháy',
+    dk_a: 'điều kiện a (thi công đủ theo thiết kế)', dk_b: 'điều kiện b (đã nghiệm thu công việc)', dk_c: 'điều kiện c (kết quả thí nghiệm, đo kiểm, chạy thử)', dk_d: 'điều kiện d (PCCC, môi trường)',
+    pham_vi: 'phạm vi sử dụng khi còn tồn tại', so_de_nghi: 'số văn bản đề nghị', ngay_de_nghi: 'ngày văn bản đề nghị', goi_thau: 'gói thầu'};
   function tenTruong(t) {
     const p = t.split('.'), cuoi = NHAN[p[p.length - 1]] || p[p.length - 1];
     if (p[0] === 'ben' && S.init) return (S.init.ten_ben[p[1]] || p[1]).replace(/^Đại diện /, '') + ': ' + cuoi;
     return ({cong_trinh: 'Công trình', hop_dong: 'Hợp đồng', dot: 'Đợt nghiệm thu', lo: 'Lô vật tư', ht: 'Nghiệm thu hoàn thành'}[p[0]] || p[0]) + ': ' + cuoi;
   }
+  const mucLoi = (l) => /^Danh mục/.test(l) ? 'dm' : /^Đợt/.test(l) ? 'dot' : /^Người ký/.test(l) ? 'tt' : /^Nghiệm thu hoàn thành/.test(l) ? 'ht' : /^Lô/.test(l) ? 'kl' : 'kl';
   const mucCua = (t) => t.startsWith('dot.') ? 'dot' : t.startsWith('lo.') ? 'kl' : t.startsWith('ht.') ? 'ht' : 'tt';
   function demThieu() {
     const c = {}; if (!S.kiem) return c;
     for (const t of S.kiem.thieu) c[mucCua(t.truong)] = (c[mucCua(t.truong)] || 0) + 1;
-    for (const l of S.kiem.loi) { const m = /^Danh mục/.test(l) ? 'dm' : /^Đợt/.test(l) ? 'dot' : 'kl'; c[m] = (c[m] || 0) + 1; }
+    for (const l of S.kiem.loi) { const m = mucLoi(l); c[m] = (c[m] || 0) + 1; }
     return c;
   }
   function danhDauThieu() {
@@ -103,7 +106,7 @@
   function truong(p, nhan, o) {
     o = o || {}; const id = 'f-' + p.replace(/\./g, '-');
     const v = lay(p); let inp;
-    if (o.loai === 'textarea') inp = el('textarea', {id, 'data-p': p, rows: o.dong || 3});
+    if (o.loai === 'textarea') inp = el('textarea', {id, 'data-p': p, rows: o.dong || 3, placeholder: o.ph || null});
     else inp = el('input', {id, 'data-p': p, type: o.loai || 'text', inputmode: o.so ? 'decimal' : null, placeholder: o.ph || null});
     inp.value = v == null ? '' : v;
     inp.addEventListener('input', () => { let x = inp.value; if (o.so) x = x === '' ? null : Number(String(x).replace(/\./g, '').replace(',', '.')); dat(p, x); });
@@ -203,9 +206,17 @@
       if (st.trang_thai === 'dinh_kem') {
         const b = el('select', {class: 'ct-in', 'aria-label': 'Loại bản – mục ' + key, onchange: (e) => { st.ban = e.target.value; doi(); }}, ['goc', 'sao', 'dien_tu'].map(v => el('option', {value: v, text: {goc: 'Bản gốc', sao: 'Bản sao', dien_tu: 'Bản điện tử'}[v]})));
         b.value = st.ban || 'goc'; x.append(o('so_ngay', 'Số, ngày văn bản', 'Số, ngày văn bản'), b, o('so_trang', 'Số trang', 'Số trang'));
+        const dt = el('input', {type: 'checkbox', id: 'dt-' + key.replace(/\./g, '-')}); dt.checked = st.dien_tu !== false;
+        dt.addEventListener('change', () => { st.dien_tu = dt.checked; doi(); });
+        x.append(el('label', {class: 'ct-chk', for: dt.id}, dt, 'Có bản điện tử'));
       } else if (st.trang_thai === 'khong') {
-        x.className = 'x mot'; const i = o('ly_do', 'Lý do không áp dụng (bắt buộc)'); i.setAttribute('aria-invalid', (st.ly_do || '').trim() ? 'false' : 'true'); x.append(i);
-      } else { x.className = 'x mot'; x.append(el('span', {class: 'appnote', text: tenMau ? 'App lập: ' + tenMau : 'Kèm theo hồ sơ này (app ghi "Kèm theo hồ sơ này" ở danh mục)'})); }
+        x.className = 'x mot'; const i = o('ly_do', 'Lý do không áp dụng (bắt buộc)', m.goi_y ? 'vd: ' + m.goi_y : null); i.setAttribute('aria-invalid', (st.ly_do || '').trim() ? 'false' : 'true'); x.append(i);
+      } else {
+        const rong = {'III.1': ['thay_doi', 'thay đổi thiết kế'], 'III.12': ['ton_tai', 'tồn tại']}[key];
+        x.className = 'x mot'; x.append(el('span', {class: 'appnote', text: (tenMau ? 'App lập: ' + tenMau : 'Kèm theo hồ sơ này (app ghi "Kèm theo hồ sơ này" ở danh mục)') +
+          (rong && !(S.d[rong[0]] || []).length ? ' — chưa có ' + rong[1] + ' nào (mục 5) nên danh mục tự ghi "Không áp dụng"' : '')}));
+      }
+      if (m.goi_y && st.trang_thai !== 'khong') x.append(el('span', {class: 'appnote', text: 'Gợi ý: ' + m.goi_y}));
       w.append(x);
     };
     ve1(); return w;
@@ -225,7 +236,7 @@
     M.append(the('Danh mục hồ sơ hoàn thành công trình', 'Phụ lục VII (31 mục) và Phụ lục X (11 mục) Nghị định 207/2026/NĐ-CP. Chọn mỗi mục: app lập, đính kèm văn bản có sẵn (ghi số, ngày, bản gốc/sao), hoặc không áp dụng (phải ghi lý do). Danh mục quyết định app tạo những biểu mẫu nào.', loc, ds));
   }
   function apMacDinh() {
-    const ap = (m, key) => { const st = S.d.danh_muc[key] || {}; S.d.danh_muc[key] = Object.assign({so_ngay: '', ban: 'goc', so_trang: '', ghi_chu: ''}, st, {trang_thai: m.mac_dinh, ly_do: st.ly_do || m.ly_do || ''}); };
+    const ap = (m, key) => { const st = S.d.danh_muc[key] || {}; S.d.danh_muc[key] = Object.assign({so_ngay: '', ban: key.startsWith('X.') ? 'sao' : 'goc', dien_tu: true, so_trang: '', ghi_chu: ''}, st, {trang_thai: m.mac_dinh, ly_do: st.ly_do || m.ly_do || ''}); };
     S.init.danh_muc.pl7.forEach(nh => nh.muc.forEach(m => ap(m, m.so))); S.init.danh_muc.pl10.forEach(m => ap(m, 'X.' + m.so)); doi();
   }
 
@@ -235,13 +246,14 @@
     const ct = (p, n, o) => truong('cong_trinh.' + p, n, o);
     const fs1 = el('fieldset', {class: 'ct-fs'}, el('legend', {text: 'Công trình'}), el('div', {class: 'ct-grid'},
       ct('ten', 'Tên công trình', {full: true}), ct('dia_diem', 'Địa điểm xây dựng (phường/xã mới)'), ct('dia_danh', 'Địa danh ghi ngày tháng', {goi: 'vd TP. Hồ Chí Minh'}),
-      ct('loai_cap', 'Loại, cấp công trình', {ph: 'Hạ tầng kỹ thuật – chiếu sáng, cấp IV'}), ct('qd_duyet', 'QĐ phê duyệt dự án/BCKTKT (số, ngày)'),
+      ct('loai_cap', 'Loại, cấp công trình', {ph: 'Hạ tầng kỹ thuật – chiếu sáng, cấp IV'}), ct('qd_duyet', 'Số, ngày QĐ phê duyệt dự án/BCKTKT', {ph: '123/QĐ-UBND ngày 01/6/2026'}), ct('goi_thau', 'Tên gói thầu (in ở bìa, tuỳ chọn)'),
       ct('ngay_khoi_cong', 'Ngày khởi công', {loai: 'date'}), ct('ngay_hoan_thanh', 'Ngày hoàn thành thi công', {loai: 'date'}),
-      ct('ngay_nt_hoan_thanh', 'Ngày nghiệm thu hoàn thành', {loai: 'date'}), ct('bao_hanh_thang', 'Thời gian bảo hành (tháng)', {so: true, goi: 'Theo hợp đồng; không ít hơn mức tối thiểu NĐ 207'})));
+      ct('ngay_nt_hoan_thanh', 'Ngày nghiệm thu hoàn thành', {loai: 'date'}), ct('bao_hanh_thang', 'Thời gian bảo hành (tháng)', {so: true, goi: 'Bảo hành công trình theo hợp đồng; không ít hơn mức tối thiểu NĐ 207'}),
+      ct('bao_hanh_tb', 'Bảo hành thiết bị theo hợp đồng (tuỳ chọn)', {ph: 'đèn LED 60 tháng'})));
     const fs2 = el('fieldset', {class: 'ct-fs'}, el('legend', {text: 'Hợp đồng thi công'}), el('div', {class: 'ct-grid'},
       truong('hop_dong.so', 'Số hợp đồng'), truong('hop_dong.ngay', 'Ngày ký', {loai: 'date'}), truong('hop_dong.gia_tri', 'Giá trị hợp đồng (đồng)', {so: true})));
     const fs3 = el('fieldset', {class: 'ct-fs'}, el('legend', {text: 'Các bên và người ký'}));
-    const BEN = ['chu_dau_tu', 'giam_sat', 'thi_cong', 'thiet_ke', 'quan_ly'];
+    const BEN = ['chu_dau_tu', 'giam_sat', 'thi_cong', 'thau_phu', 'thiet_ke', 'quan_ly'];
     BEN.forEach(b => {
       const g = el('div', {class: 'ct-grid'}, truong('ben.' + b + '.ten', 'Tên đơn vị', {full: true}),
         truong('ben.' + b + '.dai_dien', 'Người đại diện theo pháp luật / được ủy quyền'), truong('ben.' + b + '.chuc_vu', 'Chức vụ'));
@@ -255,6 +267,12 @@
           const ds = (await danhBa()).filter(y => !(y.ten === x.ten && y.dai_dien === x.dai_dien)); ds.unshift(JSON.parse(JSON.stringify(x))); await HC.IDB.set('ct_danhba', ds.slice(0, 60)); alert('Đã lưu "' + x.ten + '" vào danh bạ');
         }}));
       const box = el('div', {class: 'ct-ben'}, h, g);
+      if (b === 'thau_phu') {
+        const x = S.d.ben.thau_phu = S.d.ben.thau_phu || Object.assign({}, S.init.moi.ben.thau_phu); const cb = el('input', {type: 'checkbox', id: 'f-tp-co'}); cb.checked = !!x.co;
+        g.hidden = !cb.checked; h.querySelectorAll('button').forEach(bt => { bt.hidden = !cb.checked; });
+        cb.addEventListener('change', () => { x.co = cb.checked; g.hidden = !cb.checked; h.querySelectorAll('button').forEach(bt => { bt.hidden = !cb.checked; }); doi(); });
+        box.insertBefore(el('label', {class: 'ct-chk', for: 'f-tp-co'}, cb, 'Có nhà thầu phụ tham gia thi công (ký BB nghiệm thu công việc theo điểm c khoản 5 Điều 22; khung tên bản vẽ hoàn công dùng Mẫu dấu 2)'), g);
+      }
       if (b === 'thiet_ke') {
         const x = S.d.ben.thiet_ke; const cb = el('input', {type: 'checkbox', id: 'f-tk-co'}); cb.checked = x.co !== false;
         const ly = truong('ben.thiet_ke.ly_do_khong', 'Lý do không có nhà thầu thiết kế ký (bắt buộc khi bỏ)', {full: true}); ly.hidden = cb.checked;
@@ -405,7 +423,9 @@
           el('button', {class: 'btn ghost small', type: 'button', text: 'Xoá đợt', onclick: () => { if (confirm('Xoá đợt ' + (i + 1) + '?')) { S.d.dot.splice(i, 1); doi(); veMain(); } }}))),
         el('div', {class: 'ct-grid'}, truong('dot.' + i + '.ten_cong_viec', 'Tên công việc được nghiệm thu', {full: true}), truong('dot.' + i + '.ngay', 'Ngày nghiệm thu', {loai: 'date'}),
           truong('dot.' + i + '.dia_diem', 'Địa điểm nghiệm thu'), truong('dot.' + i + '.gio_bat_dau', 'Giờ bắt đầu', {ph: '8 giờ 00'}), truong('dot.' + i + '.gio_ket_thuc', 'Giờ kết thúc', {ph: '10 giờ 00'}),
-          truong('dot.' + i + '.ket_luan', 'Kết luận nghiệm thu', {full: true, loai: 'textarea', dong: 2}), truong('dot.' + i + '.so_hieu', 'Số hiệu biên bản (tuỳ chọn)')),
+          truong('dot.' + i + '.ket_luan', 'Kết luận nghiệm thu', {full: true, loai: 'textarea', dong: 2}), truong('dot.' + i + '.so_hieu', 'Số hiệu biên bản (tuỳ chọn)'),
+          truong('dot.' + i + '.so_de_nghi', 'Số văn bản đề nghị nghiệm thu (tuỳ chọn)', {ph: '12/ĐN-CS'}), truong('dot.' + i + '.ngay_de_nghi', 'Ngày văn bản đề nghị (trống = ngày nghiệm thu)', {loai: 'date'}),
+          truong('dot.' + i + '.ket_qua_tn', 'Kết quả thí nghiệm, đo kiểm làm căn cứ (tuỳ chọn)', {full: true, ph: 'Biên bản đo điện trở tiếp địa số … ngày …'})),
         el('label', {class: 'ct-chk', for: 'f-dot-kl-' + i}, kh, 'Công việc khuất lấp (mương cáp, ống bảo vệ, móng trụ, cọc tiếp địa…) — ghi "nghiệm thu trước khi lấp"'),
         S.d.kl.length ? el('div', {class: 'ct-tbl'}, el('table', {}, el('thead', {}, el('tr', {}, ...['', 'Công việc', 'Còn lại', 'KL đợt này'].map(t => el('th', {text: t})))), tb)) : el('p', {class: 'sub', text: 'Nhập khối lượng ở mục 3 trước.'})));
     });
@@ -424,14 +444,30 @@
     return el('div', {}, el('h3', {text: nhan}), arr.length ? el('div', {class: 'ct-tbl'}, el('table', {}, el('thead', {}, el('tr', {}, ...cot.map(c => el('th', {text: c[1]})), el('th'))), tb)) : el('p', {class: 'sub', text: '(Không có)'}),
       el('button', {class: 'btn ghost small', type: 'button', text: '+ Dòng', onclick: () => { arr.push(Object.assign({}, moi)); dat(p, arr); veMain(); }}));
   }
+  function cauMau(p, chu, nhan) {
+    return el('button', {class: 'btn ghost small', type: 'button', text: nhan, onclick: () => {
+      const cu = lay(p); if (cu && cu.trim() && !confirm('Thay nội dung đang có bằng câu mẫu?')) return; dat(p, chu); veMain();
+      const i = document.querySelector('#vCT [data-p="' + p + '"]'); if (i) { i.focus(); i.setSelectionRange && i.setSelectionRange(chu.length, chu.length); } }});
+  }
   function veHT(M) {
-    M.append(the('Nghiệm thu hoàn thành công trình', 'Nội dung Biên bản nghiệm thu hoàn thành (khoản 5 Điều 24): các ô dưới đây đã có câu mẫu, sửa cho đúng công trình.',
-      el('div', {class: 'ct-grid'}, truong('ht.doi_tuong', 'Tên hạng mục công trình, công trình được nghiệm thu', {full: true}), truong('ht.dia_diem', 'Địa điểm nghiệm thu (trống = địa điểm công trình)', {full: true}),
-        truong('ht.danh_gia', 'Đánh giá điều kiện nghiệm thu và sự phù hợp với thiết kế, chỉ dẫn kỹ thuật, hợp đồng (điểm d)', {full: true, loai: 'textarea', dong: 4}),
-        truong('ht.pccc', 'Đánh giá về phòng cháy và chữa cháy (điểm đ)', {full: true, loai: 'textarea', dong: 3}),
-        truong('ht.ket_luan', 'Kết luận nghiệm thu (điểm e)', {full: true, loai: 'textarea', dong: 2})),
+    const tt = (S.d.ton_tai || []).length;
+    const pccc = truong('ht.pccc', 'Đánh giá sự phù hợp theo thiết kế đã thẩm định về phòng cháy và chữa cháy (điểm đ) — ghi rõ căn cứ', {full: true, loai: 'textarea', dong: 3});
+    pccc.append(cauMau('ht.pccc', 'Công trình không thuộc danh mục dự án, công trình phải thẩm định thiết kế về phòng cháy và chữa cháy theo ', 'Câu mẫu "không thuộc danh mục" (ghi tiếp căn cứ)'));
+    const kl = truong('ht.ket_luan', 'Kết luận nghiệm thu (điểm e)', {full: true, loai: 'textarea', dong: 2});
+    if (tt) kl.append(cauMau('ht.ket_luan', 'Chấp nhận nghiệm thu có điều kiện hoàn thành công trình để đưa vào sử dụng.', 'Câu mẫu "nghiệm thu có điều kiện"'));
+    M.append(the('Nghiệm thu hoàn thành công trình', 'Nội dung Biên bản nghiệm thu hoàn thành (khoản 5 Điều 24 NĐ 207). Mỗi điều kiện ghi rõ số, ngày tài liệu chứng minh.',
+      el('div', {class: 'ct-grid'}, truong('ht.doi_tuong', 'Tên hạng mục công trình, công trình được nghiệm thu — ghi cả quy mô (điểm a)', {full: true, ph: 'Hệ thống chiếu sáng tuyến …: 120 bộ đèn LED, 3 tủ điều khiển, 4.500 m cáp'}),
+        truong('ht.dia_diem', 'Địa điểm nghiệm thu (trống = địa điểm công trình)', {full: true}),
+        truong('ht.dk_a', 'a) Các công việc đã thi công đầy đủ theo hồ sơ thiết kế được phê duyệt', {full: true, loai: 'textarea', dong: 2}),
+        truong('ht.dk_b', 'b) Nghiệm thu công việc, bộ phận, giai đoạn đầy đủ (trống = app tự tóm tắt các đợt nghiệm thu)', {full: true, loai: 'textarea', dong: 2}),
+        truong('ht.dk_c', 'c) Kết quả thí nghiệm, kiểm tra, đo điện trở tiếp địa, cách điện, đóng điện chạy thử — ghi số, ngày biên bản', {full: true, loai: 'textarea', dong: 2, ph: 'Đạt — Biên bản đo điện trở tiếp địa số … ngày …; Biên bản đóng điện vận hành thử ngày …'}),
+        truong('ht.dk_d', 'd) Tuân thủ quy định về PCCC, cứu nạn cứu hộ, bảo vệ môi trường và pháp luật chuyên ngành', {full: true, loai: 'textarea', dong: 2}),
+        truong('ht.danh_gia', 'Sự phù hợp so với yêu cầu thiết kế, chỉ dẫn kỹ thuật, hợp đồng (điểm d)', {full: true, loai: 'textarea', dong: 2}),
+        pccc, kl,
+        tt ? truong('ht.pham_vi', 'Phạm vi sử dụng trong thời gian khắc phục tồn tại (bắt buộc khi có tồn tại)', {full: true, ph: 'toàn tuyến, trừ các trụ …'}) : null),
       dsDon('thay_doi', [['noi_dung', 'Nội dung thay đổi thiết kế'], ['ly_do', 'Lý do'], ['van_ban', 'Văn bản chấp thuận/phê duyệt']], 'Danh mục các thay đổi thiết kế (PL VII mục III.1)', {noi_dung: '', ly_do: '', van_ban: ''}),
-      dsDon('ton_tai', [['noi_dung', 'Nội dung tồn tại'], ['don_vi', 'Đơn vị khắc phục'], ['thoi_han', 'Thời hạn']], 'Phụ lục các tồn tại cần sửa chữa, khắc phục (nghiệm thu có điều kiện)', {noi_dung: '', don_vi: '', thoi_han: ''})));
+      dsDon('ton_tai', [['noi_dung', 'Nội dung tồn tại'], ['don_vi', 'Đơn vị khắc phục'], ['thoi_han', 'Thời hạn khắc phục']], 'Phụ lục các tồn tại cần sửa chữa, khắc phục — có tồn tại thì là nghiệm thu có điều kiện (khoản 3 Điều 24)', {noi_dung: '', don_vi: '', thoi_han: ''}),
+      dsDon('ban_ve', [['so_hieu', 'Số hiệu bản vẽ'], ['ten', 'Tên bản vẽ'], ['ghi_chu', 'Ghi chú']], 'Danh mục bản vẽ hoàn công (PL VII mục III.2)', {so_hieu: '', ten: '', ghi_chu: ''})));
     const goiY = S.d.kl.filter(x => !x.nhom && x.kl_tt != null && x.kl_tk != null && Math.abs(x.kl_tt - x.kl_tk) > 0.001);
     if (goiY.length) M.lastChild.insertBefore(el('p', {class: 'sub', text: 'Gợi ý: ' + goiY.length + ' dòng có KL thực tế khác thiết kế (' + goiY.slice(0, 3).map(x => x.noi_dung).join('; ') + '…) — cân nhắc ghi vào danh mục thay đổi thiết kế.'}), M.lastChild.children[3]);
   }
@@ -451,7 +487,11 @@
     const ids = r.thu_tu.filter(i => goc[i] || them[i]); m.khoi.forEach(k => { if (!ids.includes(k.id)) ids.push(k.id); }); (r.them || []).forEach(t => { if (!ids.includes(t.id)) ids.push(t.id); });
     return ids.map(i => goc[i] || them[i]);
   }
-  function hopLeThuTu(m, ids) { const khoa = m.khoi.filter(k => k.khoa).map(k => k.id); return JSON.stringify(ids.filter(i => khoa.includes(i))) === JSON.stringify(khoa); }
+  function hopLeThuTu(m, ids) {
+    const khoa = m.khoi.filter(k => k.khoa).map(k => k.id); if (JSON.stringify(ids.filter(i => khoa.includes(i))) !== JSON.stringify(khoa)) return false;
+    const goc = new Set(m.khoi.map(k => k.id)), ky = m.khoi.find(k => k.loai === 'chu_ky');       // doan them khong dat sau khoi chu ky
+    return !ky || !ids.slice(ids.indexOf(ky.id) + 1).some(i => !goc.has(i));
+  }
   function veMau(M) {
     const ds = mauCan(); if (!ds.find(m => m.id === S.mauChon)) S.mauChon = (ds.find(m => m.id === 'bb_nt_hoan_thanh') || ds[0]).id;
     const m = S.init.mau.mau.find(x => x.id === S.mauChon); const r = riengCua(m); const khoi = khoiDS(m, r);
@@ -478,7 +518,7 @@
       el('div', {class: 'ct-f'}, el('label', {for: 'ctMauSel', text: 'Biểu mẫu'}), sel),
       el('p', {class: 'sub', style: 'margin-top:6px', text: (m.phu_luc ? 'Theo ' + m.phu_luc : m.luat ? 'Mẫu tham khảo – nội dung theo ' + m.luat : 'Mẫu tham khảo') + (m.ghi_chu ? '. ' + m.ghi_chu : '')}),
       el('div', {class: 'ct-mau'}, el('div', {}, ul, el('div', {class: 'ct-hang'},
-        el('button', {class: 'btn ghost small', type: 'button', text: '+ Đoạn văn', onclick: () => { const id = 'them' + Date.now().toString(36); r.them = (r.them || []).concat({id, chu: 'Nội dung bổ sung'}); r.thu_tu = khoi.map(x => x.id).concat(id); doi(); suaKhoi(m, r, {id, chu: 'Nội dung bổ sung', them: true}); }}),
+        el('button', {class: 'btn ghost small', type: 'button', text: '+ Đoạn văn', onclick: () => { const id = 'them' + Date.now().toString(36); r.them = (r.them || []).concat({id, chu: 'Nội dung bổ sung'}); const ids = khoi.map(x => x.id); const ky = khoi.findIndex(x => x.loai === 'chu_ky'); ids.splice(ky < 0 ? ids.length : ky, 0, id); r.thu_tu = ids; doi(); suaKhoi(m, r, {id, chu: 'Nội dung bổ sung', them: true}); }}),
         el('button', {class: 'btn ghost small', type: 'button', text: 'Về mẫu gốc', onclick: () => { if (confirm('Bỏ mọi chỉnh sửa của biểu mẫu này?')) { delete S.d.mau_rieng[m.id]; doi(); veMain(); } }}),
         el('button', {class: 'btn ghost small ct-xemdong', type: 'button', text: 'Xem trước', onclick: () => xemToanMan(m.id)}), chonSo)),
         el('div', {class: 'ct-xemw'}, giay))));
@@ -537,7 +577,7 @@
     const k = S.kiem; const ds = el('ul', {class: 'ct-ds'});
     if (!k) ds.append(el('li', {class: 'th', text: 'Đang kiểm tra…'}));
     else {
-      k.loi.forEach(l => ds.append(el('li', {class: 'loi'}, el('span', {text: '⛔ ' + l}), el('button', {class: 'btn ghost small', type: 'button', text: 'Sửa', onclick: () => chonMuc(/^Danh mục/.test(l) ? 'dm' : /^Đợt/.test(l) ? 'dot' : 'kl')}))));
+      k.loi.forEach(l => ds.append(el('li', {class: 'loi'}, el('span', {text: '⛔ ' + l}), el('button', {class: 'btn ghost small', type: 'button', text: 'Sửa', onclick: () => chonMuc(mucLoi(l))}))));
       k.canh_bao.forEach(l => ds.append(el('li', {class: 'cb', text: '⚠ ' + l})));
       k.thieu.forEach(t => ds.append(el('li', {class: 'th'}, el('span', {}, el('b', {text: tenTruong(t.truong)}), ' — dùng ở ' + t.noi.join('; ')), el('button', {class: 'btn ghost small', type: 'button', text: 'Tới ô', onclick: () => nhayToi(t.truong)}))));
       if (!k.loi.length && !k.canh_bao.length && !k.thieu.length) ds.append(el('li', {class: 'cb', style: 'background:var(--ok-soft);color:var(--ok)', text: '✓ Đủ thông tin, không có lỗi.'}));

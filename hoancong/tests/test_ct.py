@@ -41,6 +41,13 @@ def mau_ct():
     d['vat_lieu'] = [{'id': 'l1', 'ngay': '2026-09-25', 'ten': 'Đèn LED 100W và cáp', 'dia_diem': 'Kho công trường', 'ket_luan': 'Đạt yêu cầu.',
                       'dong': [{'ten': 'Đèn LED 100W IP66', 'xuat_xu': 'Việt Nam', 'dv': 'bộ', 'kl': 41, 'seri': 'LED-001→041'}]}]
     d['thay_doi'] = [{'noi_dung': 'Tăng 01 bộ đèn tại trụ 41', 'ly_do': 'Bổ sung điểm tối', 'van_ban': 'VB 55/TTQLGT'}]
+    d['dot'][0].update(so_de_nghi='12/ĐN-CS', ngay_de_nghi='2026-10-03')
+    d['ht'].update(doi_tuong='Hệ thống chiếu sáng tuyến Trần Hưng Đạo: 41 bộ đèn LED 100W, 318 m cáp',
+                   dk_c='Đạt — Biên bản đo điện trở tiếp địa số 05/BB ngày 15/11/2026; Biên bản đóng điện vận hành thử ngày 20/11/2026',
+                   dk_d='Đạt — thi công bảo đảm vệ sinh môi trường, an toàn giao thông theo giấy phép thi công số 88/GP',
+                   pccc='Công trình không thuộc danh mục phải thẩm định thiết kế về phòng cháy và chữa cháy theo quy định hiện hành')
+    d['danh_muc']['I.7']['ly_do'] = 'Thuộc trường hợp miễn giấy phép xây dựng'
+    d['ban_ve'] = [{'so_hieu': 'HC-01', 'ten': 'Mặt bằng bố trí đèn hoàn công', 'ghi_chu': ''}]
     return d
 
 
@@ -123,7 +130,7 @@ with tempfile.TemporaryDirectory() as td:
     ct_model.doc_json = lambda t: MAU2 if t == 'ct_mau.json' else goc_doc(t)
     f2 = os.path.join(td, 'db.xlsx'); D.dung(d2, f2); ct_model.doc_json = goc_doc
     ht2 = chu_sheet(openpyxl.load_workbook(f2)['06-bb_nt_hoan_thanh'])
-    T('đột biến: xoá khối PCCC (Điều 24.5.đ) → kiểm nội dung phát hiện thiếu', 'phòng cháy, chữa cháy' not in ht2)
+    T('đột biến: xoá khối PCCC (Điều 24.5.đ) → kiểm nội dung phát hiện thiếu', k24['đ'] not in ht2)
     # Excel + PDF
     import dinhdang_in, xuat_pdf
     fi = os.path.join(td, 'in.xlsx'); dinhdang_in.fmt(f, fi)
@@ -133,6 +140,7 @@ with tempfile.TemporaryDirectory() as td:
     import pdfplumber
     pp = pdfplumber.open(fp); txt = '\n'.join(p.extract_text() or '' for p in pp.pages)
     T('PDF: đủ trang mọi sheet, tiếng Việt đủ dấu, có "Trang x / y"', len(pp.pages) >= 14 and 'NGHIỆM THU HOÀN THÀNH' in txt and 'Đối tượng nghiệm thu' in txt and re.search(r'Trang \d+ / \d+', txt), len(pp.pages))
+    T('PDF: không có ô số tràn "###"', '###' not in txt)
     T('PDF: không ô bị cắt chữ (không cảnh báo)', not [c for c in X['canh_bao'] if 'cắt' in c], X['canh_bao'][:3])
     # khoi ky nam tron 1 trang (BB hoan thanh)
     tr_ky = [i for i, p in enumerate(pp.pages) if 'Nguyễn Văn F' in (p.extract_text() or '')]
@@ -140,6 +148,45 @@ with tempfile.TemporaryDirectory() as td:
 
     kt_chu = chu_sheet(wb['08-khung_ten_hc'])
     T('khung tên bản vẽ hoàn công đúng Mẫu dấu 1 PL IIb (tên nhà thầu, BẢN VẼ HOÀN CÔNG, 3 ô ký đúng chữ)', all(x in kt_chu for x in ('CÔNG TY CP CHIẾU SÁNG', 'BẢN VẼ HOÀN CÔNG', 'Người lập\n(Ghi rõ họ tên, chức vụ, chữ ký)', 'Chỉ huy trưởng công trình hoặc giám đốc dự án\n(Ghi rõ họ tên, chữ ký)', 'Tư vấn giám sát trưởng\n(Ghi rõ họ tên, chức vụ, chữ ký)')), kt_chu[:300])
+
+print('3b. Chốt 2 nghiệp vụ')
+d = mau_ct()
+with tempfile.TemporaryDirectory() as td:
+    f = os.path.join(td, 'ct.xlsx'); D.dung(d, f); wb = openpyxl.load_workbook(f)
+    b1, dn1, vl = chu_sheet(wb['D01-BBNT']), chu_sheet(wb['D01-DeNghi']), chu_sheet(wb['VL01-BBNT-VatLieu'])
+    T('ngày đầu BB đợt = ngày nghiệm thu đợt; BB vật liệu = ngày lô (không lấy ngày nghiệm thu hoàn thành)', 'ngày 5 tháng 10 năm 2026' in b1.split('BIÊN BẢN')[0] and 'ngày 25 tháng 9 năm 2026' in vl.split('BIÊN BẢN')[0])
+    T('văn bản đề nghị: số riêng, ngày đề nghị, kính gửi chủ đầu tư + giám sát, có Nơi nhận', 'Số: 12/ĐN-CS' in dn1 and 'ngày 3 tháng 10 năm 2026' in dn1 and 'Trung tâm Quản lý Giao thông' in dn1.split('Công trình:')[0] and 'Nơi nhận' in dn1)
+    T('văn bản đề nghị đợt chưa có số → "……/ĐNNT", không trùng số BB', 'ĐNNT' in chu_sheet(wb['D02-DeNghi']))
+    T('BB công việc: căn cứ có văn bản đề nghị (số, ngày), BB vật liệu, nhật ký thi công', all(x in b1 for x in ('Văn bản đề nghị nghiệm thu số 12/ĐN-CS ngày 03/10/2026', 'biên bản nghiệm thu vật liệu', 'Nhật ký thi công')))
+    cc = chu_sheet(wb['06-bb_nt_hoan_thanh'])
+    T('căn cứ: trích yếu NĐ 207 đúng; dòng QĐ không lặp "số Quyết định số"', 'quy định chi tiết một số điều của Luật Xây dựng về quản lý chất lượng' in cc and 'số Quyết định số' not in cc and 'Quyết định số 1234/QĐ-TTQLGT' in cc)
+    T('BB hoàn thành: đủ 4 điều kiện a–d khoản 1 Điều 24, điều kiện b tự tóm tắt các đợt', all(x in cc for x in ('a) Các công việc xây dựng đã được thi công đầy đủ', 'b) Công tác nghiệm thu công việc xây dựng', 'c) Kết quả thí nghiệm', 'd) Tuân thủ các quy định của pháp luật về phòng cháy')) and 'Đã nghiệm thu 2 công việc' in cc)
+    T('câu PCCC không còn "thẩm duyệt", "an toàn điện"', 'thẩm duyệt' not in cc and 'an toàn điện' not in cc)
+    T('bảng KL có chủ đầu tư ký', 'ĐẠI DIỆN CHỦ ĐẦU TƯ' in chu_sheet(wb['04-bang_kl']))
+    T('không có tồn tại → không xuất phụ lục tồn tại; danh mục III.12 ghi "Không áp dụng"', not any('ton_tai' in x for x in wb.sheetnames) and 'Không áp dụng: Không có tồn tại' in chu_sheet(wb['02-danh_muc']))
+    T('có danh mục bản vẽ hoàn công; danh mục PL VII có cột "Bản điện tử"', any('danh_muc_bv' in x for x in wb.sheetnames) and 'Bản điện tử' in chu_sheet(wb['02-danh_muc']))
+    T('PL X / bàn giao: mặc định bản sao', 'Bản sao' in chu_sheet(wb['03-danh_muc_ql']))
+d = mau_ct(); d['thay_doi'] = []
+T('không có thay đổi thiết kế → không lập danh mục thay đổi', 'thay_doi_tk' not in D.bieu_mau_can_lap(d))
+d = mau_ct(); d['ben']['thi_cong']['chuc_vu_nt'] = ''
+T('ô chức vụ người ký trống → lỗi chặn tạo', any('Người ký' in x for x in D.kiem_tra(d)['loi']))
+d = mau_ct(); d['ton_tai'] = [{'noi_dung': 'Đèn trụ 5 chưa sáng', 'don_vi': 'Nhà thầu', 'thoi_han': ''}]
+L = D.kiem_tra(d)['loi']
+T('có tồn tại → bắt buộc "có điều kiện", phạm vi sử dụng, thời hạn khắc phục', sum('tồn tại' in x for x in L) == 3, L)
+d['ton_tai'][0]['thoi_han'] = '15/12/2026'; d['ht']['pham_vi'] = 'toàn tuyến, trừ trụ 5'; d['ht']['ket_luan'] = 'Chấp nhận nghiệm thu có điều kiện hoàn thành công trình để đưa vào sử dụng.'
+with tempfile.TemporaryDirectory() as td:
+    f = os.path.join(td, 'x.xlsx'); D.dung(d, f); wb = openpyxl.load_workbook(f); cc = chu_sheet([wb[x] for x in wb.sheetnames if 'hoan_thanh' in x][0])
+    T('tồn tại đủ → hết lỗi, kết luận ghi phạm vi sử dụng + phụ lục tồn tại', not D.kiem_tra(d)['loi'] and 'phạm vi sử dụng trong thời gian khắc phục: toàn tuyến, trừ trụ 5' in cc and any('ton_tai' in x for x in wb.sheetnames))
+d = mau_ct(); d['ben']['thau_phu'].update(co=True, ten='Công ty Thầu phụ Z', nguoi_nt='Ngô Văn P', chuc_vu_nt='Kỹ thuật', chi_huy_truong='Hà Văn Q', dai_dien='X', chuc_vu='GĐ')
+with tempfile.TemporaryDirectory() as td:
+    f = os.path.join(td, 'x.xlsx'); D.dung(d, f); wb = openpyxl.load_workbook(f)
+    kt = [wb[x] for x in wb.sheetnames if 'khung_ten' in x][0]
+    T('có nhà thầu phụ → BB công việc có người ký nhà thầu phụ (Đ22.5.c); khung tên Mẫu dấu 2 (4 ô)', 'Ngô Văn P' in chu_sheet(wb['D01-BBNT']) and 'nhà thầu phụ' in chu_sheet(kt) and 'Hà Văn Q' in chu_sheet(kt) and 'Mẫu dấu 2' in (kt.oddFooter.left.text or ''))
+mau_ht = [m for m in MAU['mau'] if m['id'] == 'bb_nt_hoan_thanh'][0]; cb = []
+k = D.ap_mau_rieng(mau_ht, {'base': 'bb_nt_hoan_thanh@3', 'them': [{'id': 'x9', 'chu': 'Sau ký'}], 'thu_tu': [x['id'] for x in mau_ht['khoi']] + ['x9']}, cb)
+T('đoạn thêm sau khối chữ ký → tự đưa lên trước chữ ký', [x['id'] for x in k].index('x9') < [x['id'] for x in k].index('chu_ky') and cb, cb)
+d = mau_ct(); d['dot'][0]['ngay_de_nghi'] = '2026-10-09'
+T('ngày đề nghị sau ngày nghiệm thu → lỗi chặn', any('đề nghị' in x for x in D.kiem_tra(d)['loi']))
 
 print('4. Mẫu riêng (phần chỉnh trên mẫu gốc)')
 cb = []
@@ -182,8 +229,11 @@ T('xuất/nhập JSON vòng tròn giữ nguyên', M.nap(s) == d)
 for bad, ten in ((b'{hong', 'JSON lỗi'), (b'[]', 'không phải công trình'), (json.dumps({'schema_version': 99, 'cong_trinh': {}}).encode(), 'bản mới hơn')):
     try: M.nap(bad); T('nạp %s → báo lỗi' % ten, False)
     except ValueError as e: T('nạp %s → báo lỗi rõ' % ten, True)
-d0 = mau_ct(); del d0['vat_lieu']; del d0['ht']['pccc']
-T('file thiếu khóa (bản cũ) → tự bổ sung mặc định', M.nap(json.dumps(d0))['vat_lieu'] == [] and M.nap(json.dumps(d0))['ht']['pccc'])
+d0 = mau_ct(); del d0['vat_lieu']; del d0['ht']['pccc']; del d0['ban_ve']
+T('file thiếu khóa (bản cũ) → tự bổ sung mặc định', M.nap(json.dumps(d0))['vat_lieu'] == [] and 'pccc' in M.nap(json.dumps(d0))['ht'] and M.nap(json.dumps(d0))['ban_ve'] == [])
+d0 = mau_ct(); d0['can_cu'][1] = 'Nghị định số 207/2026/NĐ-CP ngày 15/6/2026 của Chính phủ quy định chi tiết một số nội dung về quản lý chất lượng, thi công xây dựng và bảo trì công trình xây dựng'
+d0['can_cu'][2] = 'Quyết định phê duyệt dự án/Báo cáo kinh tế - kỹ thuật số {cong_trinh.qd_duyet}'
+T('file cũ: tự sửa câu căn cứ mặc định cũ (trích yếu NĐ 207, "số Quyết định số")', M.nap(json.dumps(d0))['can_cu'][1:3] == M.moi()['can_cu'][1:3])
 
 print('7. Nhập dự toán')
 with tempfile.TemporaryDirectory() as td:

@@ -18,16 +18,11 @@ def xem(d, mau_id, so=0):
     MAU = {m['id']: m for m in D.doc_mau()['mau']}
     mau = MAU[mau_id]; cb = []
     khoi = D.ap_mau_rieng(mau, d['mau_rieng'].get(mau_id), cb)
-    base = M.ngu_canh(d, {'can_cu_nt': list(d.get('can_cu') or []), 'danh_muc': {'pl7': M.dong_danh_muc(d, 'pl7'), 'pl10': M.dong_danh_muc(d, 'pl10')},
-                          'kl': M.dong_kl(d), 'thay_doi': [dict(x, stt=i) for i, x in enumerate(d['thay_doi'], 1)],
-                          'ton_tai': [dict(x, stt=i) for i, x in enumerate(d['ton_tai'], 1)]})
+    base = D.ngu_canh_goc(d)
     if mau['lap'] == 'moi_dot' and d['dot']:
-        dt = dict(d['dot'][min(so, len(d['dot']) - 1)]); dt['dong'] = M.dong_dot(d, dt)
-        dt['ghi_khuat_lap'] = ' (công việc khuất lấp — nghiệm thu trước khi lấp)' if dt.get('khuat_lap') else ''
-        base['dot'] = dt
+        i = min(so, len(d['dot']) - 1); base = D.ctx_dot(base, d, i + 1, d['dot'][i], mau_id)
     if mau['lap'] == 'moi_lo' and d['vat_lieu']:
-        lo = dict(d['vat_lieu'][min(so, len(d['vat_lieu']) - 1)]); lo['dong'] = [dict(x, stt=j) for j, x in enumerate(lo.get('dong') or [], 1)]
-        base['lo'] = lo
+        i = min(so, len(d['vat_lieu']) - 1); base = D.ctx_lo(base, i + 1, d['vat_lieu'][i])
     wb = openpyxl.Workbook(); thieu = []
     ws = wb.active; V = D.Ve(ws, base, thieu, mau['ten'])
     moc = []

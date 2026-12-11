@@ -921,7 +921,7 @@ def giu_khoi_ky(ws, S):
     for r in reversed(rows[-40:]):
         for c in S.cols:
             v = ws.cell(r, c).value
-            if isinstance(v, str) and re.match(r'\s*(ĐẠI DIỆN BÊN|Chỉ huy trưởng|CHỈ HUY TRƯỞNG|NGƯỜI LẬP|Người lập)', v):
+            if isinstance(v, str) and re.match(r'\s*(ĐẠI DIỆN BÊN|ĐẠI DIỆN (CHỦ ĐẦU TƯ|TƯ VẤN|NHÀ THẦU|ĐƠN VỊ)|Chỉ huy trưởng|CHỈ HUY TRƯỞNG|NGƯỜI LẬP|Người lập)', v):
                 bd = r; break
         if bd == r: break
     if bd is None: return None

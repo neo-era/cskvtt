@@ -85,7 +85,8 @@ ttf = TTF(open(os.path.join(FONTS, 'LiberationSerif-Regular.ttf'), 'rb').read(),
 chu_mau = json.dumps(MAU, ensure_ascii=False) + json.dumps(DM, ensure_ascii=False)
 thieu_glyph = sorted({ch for ch in chu_mau if ord(ch) > 32 and not ttf.cmap.get(ord(ch))})
 T('mọi ký tự trong mẫu có trong font Liberation Serif', not thieu_glyph, thieu_glyph)
-T('lời văn danh mục chưa đối chiếu bản công báo → cờ nguyen_van=false (phải đổi trước khi phát hành)', DM['nguyen_van'] is False)
+T('lời văn danh mục đã đối chiếu bản NĐ 207 có chữ ký (nguyen_van=true); tên nhóm III đúng bản gốc', DM['nguyen_van'] is True and DM['pl7'][2]['ten_nhom'] == 'HỒ SƠ QUẢN LÝ THI CÔNG XÂY DỰNG CÔNG TRÌNH')
+T('nguyên văn mục III.14, X.10 khớp bản gốc', [m for m in DM['pl7'][2]['muc'] if m['so'] == 'III.14'][0]['ten'] == 'Văn bản thông báo của cơ quan có thẩm quyền quy định tại khoản 4 Điều 57 Luật Xây dựng số 135/2025/QH15 (nếu có)')
 
 print('3. Dựng hồ sơ')
 d = mau_ct()
@@ -113,7 +114,7 @@ with tempfile.TemporaryDirectory() as td:
     T('BB nghiệm thu công việc đủ nội dung khoản 4, người ký khoản 5 Điều 22 (đọc trên file xuất)', all(x in nt for x in k22), [x for x in k22 if x not in nt])
     T('đợt khuất lấp ghi "nghiệm thu trước khi lấp"', 'trước khi lấp' in nt and 'trước khi lấp' not in chu_sheet(wb['D01-BBNT']))
     vl = chu_sheet(wb['VL01-BBNT-VatLieu'])
-    T('BB vật liệu đầu vào đủ nội dung Điều 14.6 (tên/chủng loại, khối lượng, sê-ri, thời gian, thành phần, kết luận, ký)', all(x in vl for x in ('Tên, chủng loại', 'Khối lượng', 'sê-ri', 'Thời gian nghiệm thu', 'Thành phần', 'Kết luận', 'ĐẠI DIỆN')))
+    T('BB vật liệu đầu vào đủ nội dung Điều 14.6 (tên/chủng loại, khối lượng, sê-ri, thời gian, địa điểm, thành phần ký, kết luận, yêu cầu khác, ký)', all(x in vl for x in ('Tên, chủng loại', 'Khối lượng', 'sê-ri', 'Thời gian nghiệm thu', 'Địa điểm', 'Thành phần ký', 'Kết luận', 'Các yêu cầu khác', 'ĐẠI DIỆN')))
     ft = {ws.title: ws.oddFooter.left.text or '' for ws in wb.worksheets}
     T('chân trang: mẫu tự soạn ghi "Mẫu tham khảo"; mẫu phụ lục ghi đúng phụ lục; không mẫu nào ghi "Mẫu số"',
       ft['D01-BBNT'].startswith('Mẫu tham khảo') and ft['02-danh_muc'].startswith('Phụ lục VII') and ft['03-danh_muc_ql'].startswith('Phụ lục X') and not any('Mẫu số' in v for v in ft.values()), ft)
@@ -172,11 +173,11 @@ d = mau_ct(); d['ben']['thi_cong']['chuc_vu_nt'] = ''
 T('ô chức vụ người ký trống → lỗi chặn tạo', any('Người ký' in x for x in D.kiem_tra(d)['loi']))
 d = mau_ct(); d['ton_tai'] = [{'noi_dung': 'Đèn trụ 5 chưa sáng', 'don_vi': 'Nhà thầu', 'thoi_han': ''}]
 L = D.kiem_tra(d)['loi']
-T('có tồn tại → bắt buộc "có điều kiện", phạm vi sử dụng, thời hạn khắc phục', sum('tồn tại' in x for x in L) == 3, L)
+T('có tồn tại → bắt buộc "có điều kiện" + thời hạn khắc phục (lỗi); phạm vi sử dụng "nếu có" (cảnh báo)', sum('tồn tại' in x for x in L) == 2 and any('phạm vi sử dụng' in x for x in D.kiem_tra(d)['canh_bao']), L)
 d['ton_tai'][0]['thoi_han'] = '15/12/2026'; d['ht']['pham_vi'] = 'toàn tuyến, trừ trụ 5'; d['ht']['ket_luan'] = 'Chấp nhận nghiệm thu có điều kiện hoàn thành công trình để đưa vào sử dụng.'
 with tempfile.TemporaryDirectory() as td:
     f = os.path.join(td, 'x.xlsx'); D.dung(d, f); wb = openpyxl.load_workbook(f); cc = chu_sheet([wb[x] for x in wb.sheetnames if 'hoan_thanh' in x][0])
-    T('tồn tại đủ → hết lỗi, kết luận ghi phạm vi sử dụng + phụ lục tồn tại', not D.kiem_tra(d)['loi'] and 'phạm vi sử dụng trong thời gian khắc phục: toàn tuyến, trừ trụ 5' in cc and any('ton_tai' in x for x in wb.sheetnames))
+    T('tồn tại đủ → hết lỗi, kết luận ghi phạm vi sử dụng + phụ lục tồn tại', not D.kiem_tra(d)['loi'] and 'giới hạn phạm vi sử dụng công trình: toàn tuyến, trừ trụ 5' in cc and any('ton_tai' in x for x in wb.sheetnames))
 d = mau_ct(); d['ben']['thau_phu'].update(co=True, ten='Công ty Thầu phụ Z', nguoi_nt='Ngô Văn P', chuc_vu_nt='Kỹ thuật', chi_huy_truong='Hà Văn Q', dai_dien='X', chuc_vu='GĐ')
 with tempfile.TemporaryDirectory() as td:
     f = os.path.join(td, 'x.xlsx'); D.dung(d, f); wb = openpyxl.load_workbook(f)
@@ -185,6 +186,9 @@ with tempfile.TemporaryDirectory() as td:
 mau_ht = [m for m in MAU['mau'] if m['id'] == 'bb_nt_hoan_thanh'][0]; cb = []
 k = D.ap_mau_rieng(mau_ht, {'base': 'bb_nt_hoan_thanh@3', 'them': [{'id': 'x9', 'chu': 'Sau ký'}], 'thu_tu': [x['id'] for x in mau_ht['khoi']] + ['x9']}, cb)
 T('đoạn thêm sau khối chữ ký → tự đưa lên trước chữ ký', [x['id'] for x in k].index('x9') < [x['id'] for x in k].index('chu_ky') and cb, cb)
+d = mau_ct(); d['cong_trinh']['bao_hanh_thang'] = 6; d['dot'][0]['ngay_de_nghi'] = '2026-09-28'
+cb = D.kiem_tra(d)['canh_bao']
+T('bảo hành < 12 tháng → cảnh báo khoản 5 Điều 32; nghiệm thu quá 24 giờ sau đề nghị → cảnh báo khoản 3 Điều 22', any('Điều 32' in x for x in cb) and any('24 giờ' in x for x in cb), cb)
 d = mau_ct(); d['dot'][0]['ngay_de_nghi'] = '2026-10-09'
 T('ngày đề nghị sau ngày nghiệm thu → lỗi chặn', any('đề nghị' in x for x in D.kiem_tra(d)['loi']))
 

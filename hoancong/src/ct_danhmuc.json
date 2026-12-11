@@ -1,7 +1,7 @@
 {
- "nguon": "NĐ 207/2026/NĐ-CP — Phụ lục VII, Phụ lục X (ghép nguyên văn từ qlda.gxd.vn 12/12/2026)",
- "nguyen_van": false,
- "ghi_chu": "Lời văn ghép từng đoạn từ bản toàn văn trên qlda.gxd.vn; tên mục III và giữa dòng III.14 chưa chắc. PHẢI đối chiếu bản công báo (datafiles.chinhphu.vn/cpp/files/vbpq/2026/6/207-ndcp.signed.pdf) rồi đổi nguyen_van=true.",
+ "nguon": "NĐ 207/2026/NĐ-CP — Phụ lục VII, Phụ lục X (bản có chữ ký, đóng dấu)",
+ "nguyen_van": true,
+ "ghi_chu": "Lời văn Phụ lục VII, Phụ lục X đã đối chiếu từng mục với bản Nghị định 207/2026/NĐ-CP có chữ ký, đóng dấu (bản quét 16/6/2026, trang 91–93 và 97) ngày 12/12/2026.",
  "pl7": [
   {
    "nhom": "I",
@@ -98,7 +98,7 @@
   },
   {
    "nhom": "III",
-   "ten_nhom": "HỒ SƠ QUẢN LÝ CHẤT LƯỢNG THI CÔNG XÂY DỰNG CÔNG TRÌNH",
+   "ten_nhom": "HỒ SƠ QUẢN LÝ THI CÔNG XÂY DỰNG CÔNG TRÌNH",
    "muc": [
     {
      "so": "III.1",

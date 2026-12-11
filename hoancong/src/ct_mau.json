@@ -470,7 +470,7 @@
      "khoan_luat": [
       "Đ14.6.c"
      ],
-     "tieu_de": "3. Thành phần trực tiếp nghiệm thu:",
+     "tieu_de": "3. Thành phần ký biên bản nghiệm thu:",
      "ben": [
       "giam_sat",
       "thi_cong"
@@ -491,6 +491,15 @@
       "Đ14.6.d"
      ],
      "chu": "5. Kết luận: {lo.ket_luan}"
+    },
+    {
+     "id": "yeu_cau",
+     "loai": "doan",
+     "khoa": true,
+     "khoan_luat": [
+      "Đ14.6"
+     ],
+     "chu": "6. Các yêu cầu khác: {lo.yeu_cau_khac}"
     },
     {
      "id": "bang",
@@ -550,7 +559,7 @@
      "kieu": "truc_tiep"
     }
    ],
-   "version": 2
+   "version": 3
   },
   {
    "id": "bang_kl",
@@ -781,7 +790,7 @@
      "khoan_luat": [
       "Đ24.5.d"
      ],
-     "chu": "5. Đánh giá về việc đáp ứng các điều kiện nghiệm thu theo quy định tại khoản 1 Điều 24 Nghị định số 207/2026/NĐ-CP và sự phù hợp của công trình đã được thi công xây dựng so với yêu cầu thiết kế, chỉ dẫn kỹ thuật và các yêu cầu khác của hợp đồng xây dựng:\na) Các công việc xây dựng đã được thi công đầy đủ theo hồ sơ thiết kế xây dựng được phê duyệt: {ht.dk_a}\nb) Công tác nghiệm thu công việc xây dựng, bộ phận, giai đoạn trong quá trình thi công được thực hiện đầy đủ theo quy định tại Điều 22, Điều 23 Nghị định số 207/2026/NĐ-CP: {ht.dk_b}\nc) Kết quả thí nghiệm, quan trắc, kiểm tra, kiểm định, thử nghiệm, chạy thử bảo đảm các yêu cầu kỹ thuật theo quy định của thiết kế xây dựng: {ht.dk_c}\nd) Tuân thủ các quy định của pháp luật về phòng cháy, chữa cháy và cứu nạn, cứu hộ, bảo vệ môi trường trong thi công xây dựng công trình và quy định của pháp luật chuyên ngành khác có liên quan: {ht.dk_d}\nSự phù hợp so với yêu cầu thiết kế, chỉ dẫn kỹ thuật và các yêu cầu khác của hợp đồng xây dựng: {ht.danh_gia}"
+     "chu": "5. Đánh giá về việc đáp ứng các điều kiện nghiệm thu theo quy định tại khoản 1 Điều 24 Nghị định số 207/2026/NĐ-CP và sự phù hợp của hạng mục công trình, công trình đã được thi công xây dựng so với yêu cầu thiết kế, chỉ dẫn kỹ thuật và các yêu cầu khác của hợp đồng xây dựng:\na) Các công việc xây dựng đã được thi công đầy đủ theo hồ sơ thiết kế xây dựng được phê duyệt: {ht.dk_a}\nb) Công tác nghiệm thu công việc xây dựng, bộ phận, giai đoạn trong quá trình thi công được thực hiện đầy đủ theo quy định tại Điều 22, Điều 23 Nghị định số 207/2026/NĐ-CP: {ht.dk_b}\nc) Kết quả thí nghiệm, quan trắc, kiểm tra, kiểm định, thử nghiệm, chạy thử bảo đảm các yêu cầu kỹ thuật theo quy định của thiết kế xây dựng: {ht.dk_c}\nd) Tuân thủ các quy định của pháp luật về phòng cháy, chữa cháy và cứu nạn, cứu hộ, bảo vệ môi trường trong thi công xây dựng công trình và quy định của pháp luật chuyên ngành khác có liên quan: {ht.dk_d}\nSự phù hợp so với yêu cầu thiết kế, chỉ dẫn kỹ thuật và các yêu cầu khác của hợp đồng xây dựng: {ht.danh_gia}"
     },
     {
      "id": "dd",
@@ -836,7 +845,7 @@
      "kieu": "ht"
     }
    ],
-   "version": 3
+   "version": 4
   },
   {
    "id": "ton_tai",

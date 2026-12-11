@@ -197,8 +197,9 @@ def ngu_canh(d, them=None):
     if not (c['ht'].get('dk_b') or '').strip():                 # tu tom tat tu cac dot da nghiem thu
         ds = ['%s ngày %s' % (('biên bản ' + x['so_hieu']) if x.get('so_hieu') else 'biên bản', _ngay(x.get('ngay'))) for x in d['dot'] if x.get('ngay')]
         c['ht']['dk_b'] = ('Đã nghiệm thu %d công việc xây dựng trong quá trình thi công (%s).' % (len(ds), '; '.join(ds))) if ds else ''
-    c['ht']['ket_luan_dk'] = (' Các tồn tại nêu tại Phụ lục kèm theo phải được sửa chữa, khắc phục trong thời hạn ghi tại Phụ lục; phạm vi sử dụng trong thời gian khắc phục: %s.'
-                              % (c['ht'].get('pham_vi') or '').strip().rstrip('.')) if d['ton_tai'] else ''
+    pv = (c['ht'].get('pham_vi') or '').strip().rstrip('.')
+    c['ht']['ket_luan_dk'] = (' Các tồn tại nêu tại Phụ lục kèm theo phải được sửa chữa, khắc phục trong thời hạn ghi tại Phụ lục' +
+                              ('; giới hạn phạm vi sử dụng công trình: %s.' % pv if pv else '.')) if d['ton_tai'] else ''
     qd = re.sub(r'^\s*(quyết định|qđ)\s*(số)?\s*', '', ct.get('qd_duyet') or '', flags=re.I)   # tranh "Quyết định số Quyết định số"
     ct = dict(ct, qd_duyet=qd)
     bh = (ct.get('bao_hanh_tb') or '').strip()

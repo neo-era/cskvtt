@@ -1,3 +1,4 @@
+<!-- {% raw %} (GitHub Pages/Jekyll: tai lieu co {{ }} — khong xu ly Liquid) -->
 # Hồ sơ hoàn công CÔNG TRÌNH — thiết kế (v3.0, 12/2026)
 
 Tab mới **"Công trình"** trong app Hoàn công CSKVTT: lập trọn bộ hồ sơ hoàn thành công trình xây dựng chiếu sáng (thay đèn LED, cải tạo, xây mới) **không cần file mẫu** — mọi biểu mẫu dựng từ **khối** định nghĩa sẵn, theo quy định hiện hành.
@@ -143,3 +144,4 @@ NÊN (nhận): "Đã lưu hh:mm", báo xung đột 2 tab; ô ngày `type=date`, 
   - **Đ32.5:** bảo hành tối thiểu 12 tháng (24 tháng với cấp đặc biệt/cấp I) → thêm cảnh báo.
   - **PL IIb Mẫu số 1, Mẫu số 2:** khớp.
   - Test: `test_ct` 79/79, Playwright 29/29.
+<!-- {% endraw %} -->

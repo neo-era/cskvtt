@@ -37,7 +37,7 @@ def ma():
 def moi(ten=''):
     dm = doc_json('ct_danhmuc.json')
     d = {'schema_version': SCHEMA, 'id': ma(), 'rev': 0, 'ten': ten,
-         'cong_trinh': {'ten': ten, 'dia_diem': '', 'dia_danh': 'TP. Hồ Chí Minh', 'loai_cap': '', 'qd_duyet': '', 'goi_thau': '', 'bao_hanh_tb': '',
+         'cong_trinh': {'ten': ten, 'dia_diem': '', 'dia_danh': 'TP. Hồ Chí Minh', 'loai': '', 'cap': '', 'loai_cap': '', 'qd_duyet': '', 'goi_thau': '', 'bao_hanh_tb': '',
                         'ngay_khoi_cong': '', 'ngay_hoan_thanh': '', 'ngay_nt_hoan_thanh': '', 'bao_hanh_thang': 12},
          'hop_dong': {'so': '', 'ngay': '', 'gia_tri': None},
          'ben': {k: {'ten': '', 'dai_dien': '', 'chuc_vu': '', 'nguoi_nt': '', 'chuc_vu_nt': '',

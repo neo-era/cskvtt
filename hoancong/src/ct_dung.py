@@ -286,7 +286,8 @@ def kiem_tra(d, giu_wb=False):
             loi.append('Nghiệm thu hoàn thành: mỗi tồn tại phải có thời hạn khắc phục')
     try: bh = float(d['cong_trinh'].get('bao_hanh_thang') or 0)
     except (TypeError, ValueError): bh = 0
-    if bh < 12: canh.append('Thời gian bảo hành %g tháng — tối thiểu 12 tháng (24 tháng với công trình cấp đặc biệt, cấp I) theo khoản 5 Điều 32 NĐ 207/2026' % bh)
+    toi_thieu = 24 if d['cong_trinh'].get('cap') in ('Cấp đặc biệt', 'Cấp I') else 12
+    if bh < toi_thieu: canh.append('Thời gian bảo hành %g tháng — tối thiểu %d tháng%s theo khoản 5 Điều 32 NĐ 207/2026' % (bh, toi_thieu, ' (công trình %s)' % d['cong_trinh']['cap'].lower() if toi_thieu == 24 else ' (24 tháng với công trình cấp đặc biệt, cấp I)'))
     for i, dt in enumerate(d['dot'], 1):                      # khoan 3 Dieu 22: nghiem thu trong 24 gio tu khi nhan de nghi
         dn, n = dt.get('ngay_de_nghi') or '', dt.get('ngay') or ''
         if dn and n and dn < n:

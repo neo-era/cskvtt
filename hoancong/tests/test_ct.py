@@ -189,6 +189,8 @@ T('đoạn thêm sau khối chữ ký → tự đưa lên trước chữ ký', [
 d = mau_ct(); d['cong_trinh']['bao_hanh_thang'] = 6; d['dot'][0]['ngay_de_nghi'] = '2026-09-28'
 cb = D.kiem_tra(d)['canh_bao']
 T('bảo hành < 12 tháng → cảnh báo khoản 5 Điều 32; nghiệm thu quá 24 giờ sau đề nghị → cảnh báo khoản 3 Điều 22', any('Điều 32' in x for x in cb) and any('24 giờ' in x for x in cb), cb)
+d = mau_ct(); d['cong_trinh']['cap'] = 'Cấp I'
+T('công trình cấp I, bảo hành 12 tháng → cảnh báo tối thiểu 24 tháng', any('tối thiểu 24 tháng' in x for x in D.kiem_tra(d)['canh_bao']))
 d = mau_ct(); d['dot'][0]['ngay_de_nghi'] = '2026-10-09'
 T('ngày đề nghị sau ngày nghiệm thu → lỗi chặn', any('đề nghị' in x for x in D.kiem_tra(d)['loi']))
 

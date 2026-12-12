@@ -263,12 +263,26 @@
   }
 
   // ---------- 2. Thong tin ----------
+  const LOAI_CT = ['Công trình hạ tầng kỹ thuật', 'Công trình giao thông', 'Công trình dân dụng', 'Công trình công nghiệp', 'Công trình nông nghiệp và phát triển nông thôn', 'Công trình quốc phòng, an ninh'];
+  const CAP_CT = ['Cấp đặc biệt', 'Cấp I', 'Cấp II', 'Cấp III', 'Cấp IV'];
+  function chonLoaiCap() {                          // 2 o chon: loai + cap -> cong_trinh.loai_cap
+    const c = S.d.cong_trinh;
+    const ghep = () => { c.loai_cap = [c.loai, c.cap && c.cap.replace(/^Cấp/, 'cấp')].filter(Boolean).join(', '); doi(); };
+    const sel = (id, k, ds, nhan) => {
+      const s = el('select', {id, class: 'ct-in', onchange: (e) => { c[k] = e.target.value; ghep(); }}, el('option', {value: '', text: '— Chọn ' + nhan + ' —'}), ds.map(v => el('option', {value: v, text: v})));
+      s.value = c[k] || ''; return s;
+    };
+    const cu = !c.loai && !c.cap && c.loai_cap ? el('span', {class: 'goi', text: 'Đang ghi: ' + c.loai_cap + ' — chọn lại để thay'}) : null;
+    return el('div', {class: 'ct-f'}, el('label', {for: 'f-ct-loai', text: 'Loại, cấp công trình'}),
+      el('div', {class: 'ct-hang', style: 'margin:0;flex-wrap:wrap'}, sel('f-ct-loai', 'loai', LOAI_CT, 'loại'), sel('f-ct-cap', 'cap', CAP_CT, 'cấp')),
+      el('span', {class: 'goi', text: 'Chiếu sáng công cộng thuộc công trình hạ tầng kỹ thuật. Cấp đặc biệt, cấp I: bảo hành tối thiểu 24 tháng.'}), cu);
+  }
   async function danhBa() { return (await HC.IDB.get('ct_danhba')) || []; }
   function veTT(M) {
     const ct = (p, n, o) => truong('cong_trinh.' + p, n, o);
     const fs1 = el('fieldset', {class: 'ct-fs'}, el('legend', {text: 'Công trình'}), el('div', {class: 'ct-grid'},
       ct('ten', 'Tên công trình', {full: true}), ct('dia_diem', 'Địa điểm xây dựng (phường/xã mới)'), ct('dia_danh', 'Địa danh ghi ngày tháng', {goi: 'vd TP. Hồ Chí Minh'}),
-      ct('loai_cap', 'Loại, cấp công trình', {ph: 'Hạ tầng kỹ thuật – chiếu sáng, cấp IV'}), ct('qd_duyet', 'Số, ngày QĐ phê duyệt dự án/BCKTKT', {ph: '123/QĐ-UBND ngày 01/6/2026'}), ct('goi_thau', 'Tên gói thầu (in ở bìa, tuỳ chọn)'),
+      chonLoaiCap(), ct('qd_duyet', 'Số, ngày QĐ phê duyệt dự án/BCKTKT', {ph: '123/QĐ-UBND ngày 01/6/2026'}), ct('goi_thau', 'Tên gói thầu (in ở bìa, tuỳ chọn)'),
       ct('ngay_khoi_cong', 'Ngày khởi công', {loai: 'date'}), ct('ngay_hoan_thanh', 'Ngày hoàn thành thi công', {loai: 'date'}),
       ct('ngay_nt_hoan_thanh', 'Ngày nghiệm thu hoàn thành', {loai: 'date'}), ct('bao_hanh_thang', 'Thời gian bảo hành (tháng)', {so: true, goi: 'Bảo hành công trình theo hợp đồng; không ít hơn mức tối thiểu NĐ 207'}),
       ct('bao_hanh_tb', 'Bảo hành thiết bị theo hợp đồng (tuỳ chọn)', {ph: 'đèn LED 60 tháng'})));

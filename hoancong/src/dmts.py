@@ -44,6 +44,17 @@ def sheet_phuong(srcwb):
     return [w.title for w in srcwb if w.sheet_state == 'visible' and re.match(r'\d+\.', w.title)]
 
 
+def kiem_mau(mau):
+    """Kiểm file mẫu ngay khi chọn (sheet, bố cục dòng 11/50/51)."""
+    wb = _mo(mau, 'file mẫu')
+    for s in ('Danh muc tai san', PRICE):
+        if s not in wb.sheetnames: raise LoiDuLieu('File mẫu thiếu sheet "%s" — chọn đúng file mẫu Danh mục tài sản.' % s)
+    w0 = wb['Danh muc tai san']
+    if not (_has(w0['B11'].value, 'chiều dài') and _has(w0['B50'].value, 'ngầm') and _has(w0['B51'].value, 'TỔNG CỘNG')):
+        raise LoiDuLieu('File mẫu không đúng bố cục đã biết (ô B11 "chiều dài", B50 "ngầm", B51 "TỔNG CỘNG").')
+    return True
+
+
 def kiem_bo_cuc(srcwb, wb=None, sheets=None):
     if wb is not None:
         for s in ('Danh muc tai san', PRICE):
@@ -580,8 +591,9 @@ def bao_cao(meta, ten_nguon, ngay=None):
           'Nguồn số liệu: %s · Lập ngày %s · %d tủ / %d phường · Quy tắc điền %s' % (ten_nguon, ngay.strftime('%d/%m/%Y'), ntu, len(meta['tonghop']), meta.get('quy_tac', '')), 12)
     heads = ['STT', 'Phường', 'Số tủ (biểu)', 'Chiều dài tuyến (m)', 'Trạm đèn', 'Bộ đèn', 'Trụ', 'Cần', 'Cáp nguồn (m)', 'Nguyên giá ước tính (đồng)', 'Số tủ thiếu năm', 'Đối chiếu dòng tổng nguồn']
     dc = lambda t: 'Chưa đủ tủ (chạy thử)' if not t.get('du', True) else {True: 'Khớp', False: 'LỆCH', None: 'Không có dòng tổng'}[t['khop']]
-    rows = [[i, phuong(t['sheet']), t['so_tu'], *t['tot'], t['gia'], t['thieu_nam'], dc(t)] for i, t in enumerate(meta['tonghop'], 1)]
-    tot = ['', 'TỔNG CỘNG', sum(r[2] for r in rows), *[sum(r[k] for r in rows) for k in range(3, 11)], 'Khớp' if all(t['khop'] for t in meta['tonghop']) else 'Có phường lệch / chưa đối chiếu']
+    cg = meta.get('co_gia', True)
+    rows = [[i, phuong(t['sheet']), t['so_tu'], *t['tot'], t['gia'] if cg else 'không điền', t['thieu_nam'], dc(t)] for i, t in enumerate(meta['tonghop'], 1)]
+    tot = ['', 'TỔNG CỘNG', sum(r[2] for r in rows), *[(sum(r[k] for r in rows) if cg or k != 9 else 'không điền') for k in range(3, 11)], 'Khớp' if all(t['khop'] for t in meta['tonghop']) else 'Có phường lệch / chưa đối chiếu']
     end = table(ws, 4, heads, rows, [5, 22, 9, 13, 9, 9, 9, 9, 13, 20, 9, 16], [None, None, NUM, NUM1, NUM, NUM, NUM, NUM, NUM1, NUM, NUM, None], tot)
     loai = {}
     for c in meta['checks']: loai[c['loai']] = loai.get(c['loai'], 0) + 1
@@ -594,7 +606,7 @@ def bao_cao(meta, ten_nguon, ngay=None):
     issue = {}
     for c in meta['checks']: issue.setdefault(c['title'], []).append(c['loai'])
     heads = ['STT', 'Phường', 'Sheet biểu', 'Mã PE', 'Tên tủ điều khiển', 'Địa chỉ tủ', 'Năm đầu tư / sử dụng', 'Chiều dài (m)', 'Trạm', 'Bộ đèn', 'Trụ', 'Cần', 'Cáp (m)', 'Nguyên giá ước tính (đồng)', 'Tồn tại']
-    rows = [[i, phuong(t['sheet']), t['title'], t['pe'] or '', t['ten'], t['dia_chi'] or '', t['nam'], *t['H'], t['L51'], '; '.join(dict.fromkeys(issue.get(t['title'], [])))] for i, t in enumerate(meta['tus'], 1)]
+    rows = [[i, phuong(t['sheet']), t['title'], t['pe'] or '', t['ten'], t['dia_chi'] or '', t['nam'], *t['H'], t['L51'] if cg else '', '; '.join(dict.fromkeys(issue.get(t['title'], [])))] for i, t in enumerate(meta['tus'], 1)]
     table(ws2, 4, heads, rows, [5, 16, 26, 15, 26, 26, 9, 10, 6, 8, 6, 6, 10, 16, 30], [None, None, None, None, None, None, '0', NUM1, NUM, NUM, NUM, NUM, NUM1, NUM, None])
     for i, r in enumerate(rows, 1):
         if r[-1]:

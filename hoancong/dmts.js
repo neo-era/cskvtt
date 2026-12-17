@@ -68,7 +68,11 @@
       el('span', {class: 'lb', text: 'Tệp nguồn'}),
       el('div', {class: 'adv', style: 'margin-top:0'},
         hop('tsMau', 'File mẫu Danh mục tài sản', '(.xlsx — trình duyệt tự nhớ)', S.mau, async (r) => {
-          S.mau = r; try { await HC.IDB.set('dmts_mau', r); } catch (e) {} ve();
+          try {                                   // kiểm mẫu ngay khi chọn: sai thì không nhớ
+            for (let i = 0; i < 300 && !HC.ready(); i++) await new Promise(r_ => setTimeout(r_, 400));   // chờ bộ xử lý khởi động
+            doc(await goi('kiem_mau', {}, {mau: r.buf.slice(0)}));
+          } catch (e) { baoLoi(e.message); return; }
+          S.mau = r; S.loi = null; try { await HC.IDB.set('dmts_mau', r); } catch (e) {} ve();
         }),
         hop('tsNguon', 'File Tách khối lượng phường/xã', '(CSTT .xlsx)', S.nguon, async (r) => {
           S.nguon = r; S.phuong = null; S.kq = null; S.loi = null; ve(); await xemNguon();
@@ -97,7 +101,7 @@
     return el('div', {class: 'step'}, el('div', {class: 'num', text: '3'}), el('div', {},
       el('div', {class: 'ts-hang'},
         el('button', {class: 'btn ts-chay', type: 'button', id: 'tsChay', disabled: !san, onclick: chay, text: S.chay ? 'Đang lập…' : 'Lập danh mục tài sản'}),
-        S.chay ? el('button', {class: 'btn ghost ts-44', type: 'button', id: 'tsDung', disabled: S.dung, onclick: () => { S.dung = true; $('tsDung').disabled = true; $('tsTD').textContent = 'Sẽ dừng sau bước đang chạy…'; }, text: 'Dừng'}) : null),
+        S.chay ? el('button', {class: 'btn ghost ts-44', type: 'button', id: 'tsDung', disabled: S.dung, onclick: () => { S.dung = true; $('tsDung').disabled = true; $('tsTD').textContent = 'Sẽ dừng khi xong bước đang chạy (bước lập biểu không cắt ngang được)…'; }, text: 'Dừng'}) : null),
       el('div', {class: 'ts-td', hidden: !S.chay}, el('progress', {id: 'tsBar', max: 100, value: 0, 'aria-label': 'Tiến độ lập danh mục'}),
         el('p', {class: 'hint', id: 'tsTD', role: 'status', 'aria-live': 'polite', text: S.tien || ''})),
       !S.mau || !S.nguon ? el('p', {class: 'hint', text: 'Chọn đủ 2 file ở bước 1.'}) : (!S.phuong ? el('p', {class: 'hint', id: 'tsDoc', text: 'Đang đọc file nguồn…'}) : null)));
@@ -123,7 +127,7 @@
   const dat = (p, txt) => { const b = $('tsBar'), t = $('tsTD'); if (b) b.value = p; if (t) t.textContent = txt; S.tien = txt; };
   async function chay() {
     if (S.chay) return;
-    if (HC.ban && HC.ban()) { baoLoi('Bộ xử lý đang bận ở tab khác (lập hồ sơ / sự cố / nhật ký / công trình). Chờ xong rồi bấm lại.'); return; }
+    if (HC.ban && HC.ban()) { const t = $('tsTD') || $('tsDoc'); alert('Bộ xử lý đang bận ở tab khác (lập hồ sơ / sự cố / nhật ký / công trình). Chờ xong rồi bấm lại.'); return; }
     S.chay = true; S.dung = false; S.kq = null; S.loi = null; S.tai = {}; HC.khoa(true); ve();
     const t0 = Date.now(); const tieuDe = document.title;
     try {
@@ -182,7 +186,9 @@
     // đối chiếu tiêu chí
     const tc = r.tieu_chi.slice();
     const pdfDat = r.pdf.length && r.pdf.every(p => p.kiem.dat);
-    if (r.pdf.length) tc.push(['PDF đủ biểu, lặp tiêu đề bảng, không chữ bị cắt', pdfDat, r.pdf.filter(p => !p.kiem.dat).map(p => p.sheet).join(', ')]);
+    const thieuPdf = Object.keys(r.bysheet).length - r.pdf.length;
+    if (r.pdf.length || thieuPdf) tc.push(['PDF đủ biểu, lặp tiêu đề bảng, không chữ bị cắt', pdfDat && !thieuPdf,
+      thieuPdf ? 'thiếu PDF ' + thieuPdf + ' phường (đã dừng)' : r.pdf.filter(p => !p.kiem.dat).map(p => p.sheet).join(', ')]);
     const khong = tc.filter(x => !x[1]);
     K.append(el('h3', {text: 'Đối chiếu tiêu chí'}), el('ul', {class: 'ts-tc'}, tc.map(([ten, ok, gc]) =>
       el('li', {}, el('span', {class: 'pill ' + (ok ? 'ok' : 'bad'), text: ok ? 'Đạt' : 'Không'}), el('span', {}, ten, gc ? el('span', {class: 'hint', text: ' — ' + gc}) : null)))));

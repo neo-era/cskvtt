@@ -32,6 +32,8 @@ def chay(k, arg_json):
     a = json.loads(arg_json or '{}')
     try:
         os.makedirs(OUT, exist_ok=True)
+        if k == 'kiem_mau':
+            dmts.kiem_mau(_doc('mau.xlsx')); return _ok()
         if k == 'xem':
             return _ok(phuong=dmts.xem_nguon(_doc('nguon.xlsx')))
         if k == 'lap':

@@ -77,4 +77,14 @@ Giữ nguyên bảng quy tắc trong SKILL.md: dòng 10, cột (5), dòng nhóm,
     - trang Tổng hợp ghi tổng số tồn tại và số tủ có tồn tại, kèm số bản quy tắc.
   - **NÊN, chưa làm:** nới cột F của mẫu (nằm trong file mẫu); lỗi nội dung mẫu ("[….]", dấu `"` thừa ở 3.4, độ mạ ≥55 µm khác ≥80 µm) — báo anh Lâm sửa mẫu.
   - test_dmts 42/42.
+- **17/12/2026 — Chốt 2 — chuyên gia QA:** DUYỆT CÓ ĐIỀU KIỆN. Kết quả: test_dmts 42/42, Playwright 24/24, kịch bản QA riêng (bàn phím, file sai, chạy 2 lần, dừng, khoá chéo, mobile).
+  - **Bắt buộc, đã sửa:** mới tải app một lần thì không mở lại được khi offline, vì `pylibs.zip` chưa được lưu (lỗi vỏ app, ảnh hưởng mọi tab). `sw.js` giờ lưu sẵn `py/pylibs.zip?v=BUILD` ngay khi cài. Chạy `qa6.js`: tải 1 lần → offline → tải lại → sẵn sàng, đạt 2/2 lần.
+  - **NÊN, đã nhận:**
+    - kiểm file mẫu ngay khi chọn, sai thì không nhớ;
+    - khi đã dừng, dòng PDF báo "Không — thiếu PDF N phường";
+    - bấm Lập lúc tab khác đang bận thì không xoá kết quả cũ;
+    - ghi rõ nút Dừng không cắt ngang được bước lập biểu;
+    - báo cáo khi bỏ Nguyên giá ghi "không điền".
+  - **Chưa làm:** trang mồ côi của báo cáo PDF; tương phản thanh tiến độ ở giao diện tối.
+  - Sau khi sửa: test_dmts 42/42; Playwright 24/24 (402 tủ trong 67 s); Playwright tab Công trình 29/29.
 <!-- {% endraw %} -->

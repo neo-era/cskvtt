@@ -1,0 +1,51 @@
+/* Tab "Tài sản theo tủ" — dùng lại biến màu/lớp của app (index.html) */
+#vTS{grid-template-columns:minmax(0,1fr);max-width:980px}
+#tsRoot{display:grid;gap:20px;min-width:0}
+.ts-card{min-width:0}
+.ts-44{min-height:44px;min-width:44px}
+#vTS select,#vTS input[type=text]{min-height:44px}
+.ts-chk{display:flex;gap:10px;align-items:center;min-height:44px;margin-top:10px;cursor:pointer;font-size:.92rem}
+.ts-chk input{width:22px;height:22px;flex:0 0 auto;accent-color:var(--accent)}
+.ts-hang{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.ts-chay{flex:1 1 240px;min-height:48px}
+.ts-td progress{width:100%;height:12px;margin-top:12px;accent-color:var(--accent)}
+.ts-td[hidden]{display:none}
+#tsKq h2{outline:none}
+#tsKq h3{margin:18px 0 8px;font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.ts-hero{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:6px}
+.ts-hero div{min-width:90px;color:var(--muted);font-size:.85rem}
+.ts-hero b{display:block;font-size:1.7rem;line-height:1.15;color:var(--ink);font-variant-numeric:tabular-nums}
+.ts-hero .canh b{color:var(--bad)}
+.ts-note{background:var(--accent-soft);color:var(--ink);border-radius:8px;padding:8px 12px;font-size:.88rem;margin-top:10px}
+.ts-note.bad{background:var(--bad-soft);color:var(--bad);font-weight:600}
+.ts-err{white-space:pre-wrap}
+.ts-tc{list-style:none;margin:0;padding:0}
+.ts-tc li{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line);font-size:.92rem}
+.ts-tc li:first-child{border-top:0}
+.ts-tc .pill{flex:0 0 auto;min-width:64px;text-align:center;margin-top:1px}
+.ts-dl{display:flex;flex-wrap:wrap;gap:8px}
+.ts-tbl{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.ts-tbl table{min-width:640px}
+.ts-tbl th,.ts-tbl td{padding:8px 8px;vertical-align:middle;border-bottom:1px solid var(--line);text-align:left}
+.ts-tbl .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ts-tbl td.ten{white-space:nowrap}
+.ts-tbl td.ten .hint{display:block;white-space:normal;color:var(--bad)}
+.ts-tbl tr.lech td{background:var(--bad-soft)}
+.ts-tbl .ts-pdf{white-space:nowrap}
+.ts-tt details{border-top:1px solid var(--line);padding:6px 0}
+.ts-tt summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:6px}
+.ts-tt ul{margin:6px 0 4px}
+.ts-tt li{font-size:.86rem}
+/* Điện thoại: bảng phường thành thẻ */
+@media (max-width:560px){
+  .ts-tbl table{min-width:0}
+  .ts-tbl thead{display:none}
+  .ts-tbl tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 10px;padding:10px 4px;border-bottom:1px solid var(--line)}
+  .ts-tbl td{border:0;padding:2px 0}
+  .ts-tbl td.ten{grid-column:1/3;white-space:normal;font-weight:600}
+  .ts-tbl td[data-l="Đối chiếu"]{grid-column:3;justify-self:end}
+  .ts-tbl td.n{text-align:left}
+  .ts-tbl td.n::before,.ts-tbl td[data-l="PDF"]::before{content:attr(data-l);display:block;font-size:.72rem;color:var(--muted);font-weight:400}
+  .ts-tbl td[data-l="PDF"]{grid-column:3;justify-self:end}
+  .ts-dl .btn{flex:1 1 100%}
+}

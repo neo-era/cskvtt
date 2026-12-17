@@ -3,17 +3,22 @@
    - Mã xử lý py/pylibs.zip?v=<phiên bản>: lưu THEO ĐÚNG phiên bản (khớp cả ?v=) → đổi phiên bản là bắt buộc tải bản mới,
      không bao giờ trả bản cũ cho trang mới. Chỉ giữ 1 phiên bản.
    - pyodide/*, font Google và font vẽ PDF (fonts/*.ttf): cache-first, giữ qua các lần cập nhật. Lưu sẵn khi cài để mở được khi mất mạng. */
-const VERSION = 'hc-shell-3.0.0-4ca47b';
+const VERSION = 'hc-shell-3.1.0-7aff8b';
 const PYO = 'hc-pyodide-0.26.4';
 const LIBS = 'hc-libs';
 const FONTS = 'hc-pdffonts';   // font de ve PDF: luu lau dai (cache-first)
 const FONT_FILES = ['./fonts/LiberationSerif-Regular.ttf', './fonts/LiberationSerif-Bold.ttf', './fonts/LiberationSerif-Italic.ttf', './fonts/LiberationSerif-BoldItalic.ttf', './fonts/Carlito-Regular.ttf', './fonts/Carlito-Bold.ttf'];
-const SHELL = ['./', './index.html', './manifest.webmanifest', './ct.js', './ct.css', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png'];
+const SHELL = ['./', './index.html', './manifest.webmanifest', './ct.js', './ct.css', './dmts.js', './dmts.css', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png'];
 const PYO_FILES = ['./pyodide/pyodide.js', './pyodide/pyodide.asm.js', './pyodide/pyodide.asm.wasm', './pyodide/python_stdlib.zip', './pyodide/pyodide-lock.json'];
 self.addEventListener('install', (e) => {
   e.waitUntil((async () => {
     await (await caches.open(VERSION)).addAll(SHELL);
     try { await (await caches.open(PYO)).addAll(PYO_FILES); } catch (err) { /* lưu sau khi dùng */ }
+    try {                                      // mã xử lý đúng phiên bản: lưu ngay khi cài -> mở lại offline được từ lần tải đầu
+      const c = await caches.open(LIBS); const u = './py/pylibs.zip?v=' + VERSION.replace('hc-shell-', '');
+      const r = await fetch(u, {cache: 'no-cache'});
+      if (r && r.status === 200) { for (const k of await c.keys()) await c.delete(k); await c.put(u, r); }
+    } catch (err) { /* lưu khi worker tải */ }
     try { await (await caches.open(FONTS)).addAll(FONT_FILES); } catch (err) { /* lưu khi tạo PDF lần đầu */ }
     await self.skipWaiting();
   })());

@@ -1144,6 +1144,10 @@ def _ve_o(S, V, cell, r, c, x0, y0, w, h, cols, colset, X, P, k):
         lines = S.ngat(runs, 1e9)
         lines = [lines[0]] if lines else lines
         tw = lines[0][2] if lines else 0
+        if not so and getattr(al, 'shrink_to_fit', False) and tw > w - 2 * PAD - lui > 0:     # "Thu nhỏ cho vừa" (shrinkToFit) như Excel
+            f_ = max(0.3, (w - 2 * PAD - lui) / tw)
+            runs = [tuple(rn[:5]) + (rn[5] * f_,) + tuple(rn[6:]) for rn in runs]
+            lines = S.ngat(runs, 1e9)[:1]; tw = lines[0][2] if lines else 0
         if so and tw > w - 2 * PAD + 0.01:              # so khong vua -> ####
             f = S.pdf.font(runs[0][6], runs[0][1], runs[0][2]); n = max(1, int((w - 2 * PAD) / max(0.1, f.rong('#', runs[0][5]))))
             rn = runs[0]; lines = [([('#' * n, rn, f.rong('#' * n, rn[5]))], rn[5] * DONG[rn[6]], f.rong('#' * n, rn[5]))]

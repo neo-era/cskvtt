@@ -49,3 +49,12 @@
   .ts-tbl td[data-l="PDF"]{grid-column:3;justify-self:end}
   .ts-dl .btn{flex:1 1 100%}
 }
+/* Kiểu biểu: mỗi tủ 1 sheet / mỗi phường 1 sheet */
+.ts-kieu{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 6px}
+.ts-kieu-o{display:flex;gap:10px;align-items:flex-start;min-height:44px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;cursor:pointer;background:var(--panel);transition:border-color .15s,box-shadow .15s}
+.ts-kieu-o input{width:20px;height:20px;margin-top:2px;flex:0 0 auto;accent-color:var(--accent)}
+.ts-kieu-o>span{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ts-kieu-o.on{border-color:var(--accent);background:var(--accent-soft);box-shadow:0 0 0 1px var(--accent) inset}
+.ts-kieu-o:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+@media (max-width:560px){.ts-kieu{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.ts-kieu-o{transition:none}}

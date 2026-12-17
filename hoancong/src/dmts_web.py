@@ -33,15 +33,18 @@ def chay(k, arg_json):
     try:
         os.makedirs(OUT, exist_ok=True)
         if k == 'kiem_mau':
-            dmts.kiem_mau(_doc('mau.xlsx')); return _ok()
+            return _ok(kieu=dmts.kieu_mau(_doc('mau.xlsx')))
         if k == 'xem':
             return _ok(phuong=dmts.xem_nguon(_doc('nguon.xlsx')))
         if k == 'lap':
             _S.clear(); gc.collect()
             import shutil; shutil.rmtree(os.path.join(OUT, 'pdf'), ignore_errors=True)
             nguon, mau = _doc('nguon.xlsx'), _doc('mau.xlsx')
-            built, meta = dmts.dung(mau, nguon, co_gia=bool(a.get('co_gia', True)), sheets=a.get('sheets') or None,
-                                    gioi_han=a.get('gioi_han') or None, tien_do=_tien_do)
+            if a.get('kieu') == 'phuong':          # mỗi phường 1 sheet theo mẫu chốt (không PDF)
+                built, meta = dmts.dung_phuong(mau, nguon, sheets=a.get('sheets') or None, gioi_han=a.get('gioi_han') or None, tien_do=_tien_do)
+            else:
+                built, meta = dmts.dung(mau, nguon, co_gia=bool(a.get('co_gia', True)), sheets=a.get('sheets') or None,
+                                        gioi_han=a.get('gioi_han') or None, tien_do=_tien_do)
             _tien_do(-1, 0, 'Đang chèn biểu vào bản sao file nguồn…')
             ten = _ten_file(a.get('ten'))
             ket = dmts.chen(built, nguon, meta)
@@ -51,7 +54,8 @@ def chay(k, arg_json):
             _S.update(built=built, meta=meta, ten=ten, ten_nguon=a.get('ten_nguon') or 'file nguồn')
             loai = {}
             for c in meta['checks']: loai[c['loai']] = loai.get(c['loai'], 0) + 1
-            return _ok(file=f_main, tieu_chi=tc, tonghop=meta['tonghop'], so_bieu=len(meta['bieu']), checks=meta['checks'], loai=loai,
+            return _ok(file=f_main, tieu_chi=tc, tonghop=meta['tonghop'], so_bieu=len(meta['bieu']), so_tu=len(meta['tus']), kieu=meta.get('kieu', 'tu'),
+                       checks=meta['checks'], loai=loai,
                        bysheet={s: len(v) for s, v in meta['bysheet'].items()}, quy_tac=meta['quy_tac'])
         if k == 'pdf':          # một phường -> /work/dmts/phuong.pdf
             import xuat_pdf
@@ -71,7 +75,8 @@ def chay(k, arg_json):
             import xuat_pdf
             wb = dmts.bao_cao(_S['meta'], _S['ten_nguon'])
             bio = io.BytesIO(); wb.save(bio); _ghi('bao_cao.xlsx', bio.getvalue())
-            xuat_pdf.xuat(wb, os.path.join(OUT, 'bao_cao.pdf'), a.get('fonts', '/app/fonts'), log=None)
+            if a.get('pdf', True): xuat_pdf.xuat(wb, os.path.join(OUT, 'bao_cao.pdf'), a.get('fonts', '/app/fonts'), log=None)
+            elif os.path.exists(os.path.join(OUT, 'bao_cao.pdf')): os.remove(os.path.join(OUT, 'bao_cao.pdf'))
             return _ok(file='Báo cáo kết quả thực hiện - Danh mục tài sản theo tủ - %s' % _S['ten'])
         if k == 'zip':          # gộp PDF các phường
             d = os.path.join(OUT, 'pdf'); bio = io.BytesIO()

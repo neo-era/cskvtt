@@ -142,11 +142,15 @@ T('LibreOffice mở được file kết quả', os.path.exists(os.path.join(TMP,
 
 # ===================================================================== 3. Ca xấu (file tổng hợp)
 print('3. Ca xấu')
+_w = openpyxl.load_workbook(io.BytesIO(NGUON), read_only=True, data_only=True)
+TD = [list(r) for r in _w[dmts.sheet_phuong(_w)[0]].iter_rows(min_row=1, max_row=5, values_only=True)]; _w.close()
 def nguon_gia(sua=None):
     wb = openpyxl.Workbook(); wb.remove(wb.active)
     for ten in ('25.Phường A(QX)', '26.Phường B(QX)'):
         ws = wb.create_sheet(ten)
-        for c, v in (('G2', 'Chiều dài tuyến'), ('K2', 'Đèn (bộ)'), ('R2', 'Trụ'), ('AD2', 'Cần'), ('AM2', 'Cáp'), ('AP4', 'TĐK\nlắp đặt')): ws[c] = v
+        for r_, row in enumerate(TD, 1):                                  # tiêu đề dòng 1–5 chép từ file nguồn thật
+            for j, v in enumerate(row, 1):
+                if v is not None: ws.cell(r_, j, v)
     a, b = wb['25.Phường A(QX)'], wb['26.Phường B(QX)']
     def tu(ws, r, pe, ten, ap, k=4, kids=1, g=100):
         ws.cell(r, 2, pe); ws.cell(r, 3, 'Đường X'); ws.cell(r, 4, ten); ws.cell(r, 5, 'Địa chỉ'); ws['AP%d' % r] = ap; ws['K%d' % r] = k; ws['G%d' % r] = g
@@ -206,7 +210,7 @@ T('mẫu thiếu sheet Bảng giá → báo rõ', 'thiếu sheet' in (loi_(lambd
 wbm = openpyxl.load_workbook(io.BytesIO(MAU)); wbm['Danh muc tai san']['B51'] = 'x'; o = io.BytesIO(); wbm.save(o)
 T('mẫu sai bố cục (B51) → dừng, báo rõ', 'bố cục' in (loi_(lambda: dmts.dung(o.getvalue(), NG)) or ''))
 T('nguồn không có sheet phường → báo rõ', 'không có sheet phường' in (loi_(lambda: dmts.dung(MAU, nguon_gia(lambda w: [setattr(s, 'title', 'X' + s.title) for s in w.worksheets]))) or ''))
-T('nguồn đổi cột (K2 không phải Đèn) → dừng, báo ô', 'K2' in (loi_(lambda: dmts.dung(MAU, nguon_gia(lambda w: w['25.Phường A(QX)'].__setitem__('K2', 'Cột lạ')))) or ''))
+T('nguồn đổi cột (K2 không phải Đèn) → dừng, báo cột', 'cột "đèn"' in (loi_(lambda: dmts.dung(MAU, nguon_gia(lambda w: w['25.Phường A(QX)'].__setitem__('K2', 'Cột lạ')))) or ''))
 T('chạy lại trên file đã chèn → báo trùng sheet, không sập', 'trùng tên' in (loi_(lambda: dmts.chen(bb, kk, mm)) or ''))
 T('chọn phường không có → báo rõ', 'Không có sheet phường' in (loi_(lambda: dmts.dung(MAU, NG, sheets=['99.X'])) or ''))
 bk, mk = dmts.dung(MAU, NG, co_gia=False)

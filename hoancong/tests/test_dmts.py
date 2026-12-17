@@ -83,6 +83,8 @@ w0 = openpyxl.load_workbook(io.BytesIO(MAU))['Danh muc tai san']; oy = [c for c 
 vang = [t['title'] for t in meta['tus'] if t['nam'] == '' and any(wbk[t['title']][c].fill.fgColor.rgb != dmts.YEL for c in oy)]
 vang += [t['title'] for t in meta['tus'] if t['nam'] != '' and any(wbk[t['title']][c].fill.fgColor.rgb == dmts.YEL for c in oy)]
 T('TC5: ô năm thiếu giữ vàng, ô có năm bỏ vàng (%s)' % ','.join(oy), oy and not vang, vang[:3])
+thieu_dc = [t['title'] for t in meta['tus'] if not t['dia_chi']]
+T('ô còn thiếu (địa chỉ trống) giữ vàng', thieu_dc and all(wbk[x]['E10'].fill.fgColor.rgb == dmts.YEL for x in thieu_dc) if w0['E10'].fill.fgColor.rgb == dmts.YEL else True, thieu_dc)
 T('Tồn tại có dòng nguồn và hướng xử lý', all(c['huong'] for c in meta['checks']) and all(c['dong'] for c in meta['checks'] if c['title'] not in ('', '(Bảng giá)')))
 # tiêu chí 8: so với kết quả skill gốc (bỏ qua công thức năm I10/J10 đã sửa và tên sheet chuẩn hoá NFC)
 if GOC:
@@ -98,10 +100,17 @@ if GOC:
             for c in row:
                 d = b[c.coordinate]
                 if c.coordinate in ('I10', 'J10') and nm in meta['bieu']: continue
-                ka = (c.value, c.number_format, c.font.b, c.font.sz, c.fill.fgColor.rgb if c.fill.fill_type else None, c.alignment.horizontal, c.border.left.style)
-                kb = (d.value, d.number_format, d.font.b, d.font.sz, d.fill.fgColor.rgb if d.fill.fill_type else None, d.alignment.horizontal, d.border.left.style)
+                if c.coordinate == 'F10' and nm in meta['bieu']: continue      # công thức lý trình thêm IF(…="","(chưa có lý trình)",…) — giá trị kiểm riêng bên dưới
+                bo_mau = c.coordinate in ('C10', 'E10') and nm in meta['bieu']          # ô còn thiếu giữ vàng (sửa theo Chốt 2)
+                ka = (c.value, c.number_format, c.font.b, c.font.sz, None if bo_mau else (c.fill.fgColor.rgb if c.fill.fill_type else None), c.alignment.horizontal, c.border.left.style)
+                kb = (d.value, d.number_format, d.font.b, d.font.sz, None if bo_mau else (d.fill.fgColor.rgb if d.fill.fill_type else None), d.alignment.horizontal, d.border.left.style)
                 if ka != kb: khac.append((nm, c.coordinate, ka, kb))
-    T('TC8: trùng kết quả skill gốc từng ô (giá trị, công thức, kiểu) — trừ công thức năm đã sửa', not khac, khac[:3])
+    T('TC8: trùng kết quả skill gốc từng ô (giá trị, công thức, kiểu) — trừ công thức năm và lý trình đã sửa', not khac, khac[:3])
+    wv = openpyxl.load_workbook(os.path.join(GOC, fg), data_only=True); lt = []
+    for nm in meta['bieu']:
+        g_ = wv[tg[nm]]['F10'].value or ''; m_ = meta['cache'][nm]['F10']
+        if m_.replace(dmts.CHUA_LT, '') != str(g_) and not (dmts.CHUA_LT in m_ and m_.replace(dmts.CHUA_LT, '').rstrip() == str(g_).rstrip()): lt.append((nm, g_, m_))
+    T('lý trình (F10) trùng giá trị skill gốc; đoạn trống ghi "(chưa có lý trình)"', not lt, lt[:3])
 # tiêu chí 4: LibreOffice tính lại = giá trị ghi sẵn (thử 25 tủ đầu cho nhanh)
 b2, m2 = dmts.dung(MAU, NGUON, gioi_han=25); k2 = dmts.chen(b2, NGUON, m2)
 lech = so_sanh_cache(lo_tinh_lai(k2, 'thu25'), m2)
@@ -122,6 +131,9 @@ T('TC6: PDF phường đủ biểu, lặp tiêu đề mọi trang, không ô l�
 for s in sh[1:]: json.loads(W.chay('pdf', json.dumps({'sheet': s, 'fonts': FONTS})))
 b = json.loads(W.chay('bao_cao', json.dumps({'fonts': FONTS}))); tg = time.time() - t0
 wr = openpyxl.load_workbook(os.path.join(W.OUT, 'bao_cao.xlsx'))
+w3s = wr['Tồn tại']; hd = [w3s.cell(4, j).value for j in range(1, 9)]
+dong_tt = [[w3s.cell(r_, j).value for j in range(1, 9)] for r_ in range(5, w3s.max_row + 1) if w3s.cell(r_, 2).value]
+T('báo cáo Tồn tại có cột Dòng nguồn + Hướng xử lý, mọi dòng có hướng xử lý; số kiểu VN', hd[6:] == ['Dòng nguồn', 'Hướng xử lý'] and all(x[7] for x in dong_tt) and not any(re.search(r'\d\.\d(?!\d\d)', str(x[5])) and not re.search(r'\d\.\d{3}', str(x[5])) for x in dong_tt), (hd, dong_tt[:2]))
 T('TC7: báo cáo có 3 sheet + PDF', b['ok'] and wr.sheetnames == ['Tổng hợp', 'Danh sách tủ', 'Tồn tại'] and os.path.getsize(os.path.join(W.OUT, 'bao_cao.pdf')) > 1000)
 T('TC10: toàn bộ (dựng + chèn + PDF 7 phường + báo cáo) < 75 s trên máy (%.0f s); đo thật trên trình duyệt bằng Playwright' % tg, tg < 75)
 open(os.path.join(TMP, 'kq.xlsx'), 'wb').write(open(os.path.join(W.OUT, 'ket_qua.xlsx'), 'rb').read())

@@ -192,6 +192,16 @@ def nam_lap_dat(ap):
     return '', None
 
 
+CHUA_LT = '(chưa có lý trình)'
+def vn(x):
+    """Số kiểu Việt Nam trong câu chữ: 1.234,5"""
+    if isinstance(x, bool) or not isinstance(x, (int, float)): return str(x)
+    s = ('%.2f' % x).rstrip('0').rstrip('.') if x != int(x) else str(int(x))
+    a, _, b = s.partition('.'); neg = a.startswith('-'); a = a.lstrip('-')
+    a = '{:,}'.format(int(a)).replace(',', '.')
+    return ('-' if neg else '') + a + (',' + b if b else '')
+
+
 CT_NAM = ('IFERROR(IF(ISNUMBER({x}),IF({x}>3000,YEAR({x}),IF({x}>=1900,{x},"")),'
           'IF(SUMPRODUCT(--ISNUMBER(--MID(RIGHT(TRIM({x}),4),{{1,2,3,4}},1)))=4,VALUE(RIGHT(TRIM({x}),4)),"")),"")')
 
@@ -215,8 +225,8 @@ def dung(mau, nguon, co_gia=True, sheets=None, gioi_han=None, tien_do=None, nam_
     pq = "'" + PRICE + "'!"
     cache, checks, names, alltus, bysheet = {}, [], [], [], {}
     used = set(x.lower() for x in ten_nguon) | {PRICE.lower()}
-    def note(SHEET, title, ten, loai, nd, dong=None):
-        checks.append({'sheet': SHEET, 'title': title, 'ten': ten, 'loai': loai, 'nd': nd, 'dong': dong or '', 'huong': HUONG.get(loai, '')})
+    def note(SHEET, title, ten, loai, nd, dong=None, huong=None):
+        checks.append({'sheet': SHEET, 'title': title, 'ten': ten, 'loai': loai, 'nd': nd, 'dong': dong or '', 'huong': huong or HUONG.get(loai, '')})
     for s in an: note(s, '', '', 'Sheet phường đang ẩn', 'Sheet "%s" đang ẩn nên không lập biểu' % s)
     TIM = {s: find_tus(LUOI[s]) for s in SHEETS}
     tong = sum(len(TIM[s][0]) for s in SHEETS)
@@ -238,7 +248,7 @@ def dung(mau, nguon, co_gia=True, sheets=None, gioi_han=None, tien_do=None, nam_
             names.append(title); bysheet[SHEET].append(title)
             ws.sheet_view.tabSelected = False; ws.sheet_view.topLeftCell = 'A1'
             cv = cache.setdefault(title, {})
-            def ghi(loai, nd, d=dong, title=title, ten_tu=ten_tu): note(SHEET, title, ten_tu, loai, nd, d)
+            def ghi(loai, nd, d=dong, title=title, ten_tu=ten_tu, huong=None): note(SHEET, title, ten_tu, loai, nd, d, huong)
             def setf(cell, formula, value, clear=True, ws=ws, cv=cv):
                 ws[cell] = '=' + formula; cv[cell] = value
                 if clear and ws[cell].fill.fill_type and ws[cell].fill.fgColor.rgb == YEL: ws[cell].fill = copy.copy(NOFILL)
@@ -246,7 +256,9 @@ def dung(mau, nguon, co_gia=True, sheets=None, gioi_han=None, tien_do=None, nam_
             ws['A10'] = str(i)
             setf('B10', '"Tên tuyến đường: "&%sC%d' % (q, r), 'Tên tuyến đường: %s' % (sv('C', r) or ''))
             for cc, sc in (('C', 'B'), ('D', 'D'), ('E', 'E')):
-                setf('%s10' % cc, '%s%s%d&""' % (q, sc, r), '' if sv(sc, r) is None else str(sv(sc, r)))
+                vv = '' if sv(sc, r) is None else str(sv(sc, r))
+                du = vv.strip() != '' and (cc != 'C' or re.match(r'PE\d{6,}', vv.strip().upper()))   # ô còn thiếu (trống, chỉ ghi "PE") giữ vàng
+                setf('%s10' % cc, '%s%s%d&""' % (q, sc, r), vv, clear=bool(du))
             # năm đầu tư / năm đưa vào sử dụng: chỉ lấy NĂM từ cột AP "TĐK lắp đặt"
             ap = sv('AP', r); x = '%sAP%d' % (q, r)
             nam, loi = nam_lap_dat(ap)
@@ -257,9 +269,12 @@ def dung(mau, nguon, co_gia=True, sheets=None, gioi_han=None, tien_do=None, nam_
                 ws['%s10' % c].alignment = Alignment(horizontal='center', vertical='center'); ws['%s10' % c].number_format = '0'
             if nam == '':
                 aq = sv('AQ', r)
-                ghi('Thiếu năm', 'Cột TĐK lắp đặt báo #N/A' if isinstance(ap, str) and ap.startswith('#') else ('Chưa có ngày lắp đặt' + (' (tủ tiếp nhận %s)' % aq if aq else '')))
+                if isinstance(ap, str) and ap.startswith('#'):
+                    ghi('Thiếu năm', 'Cột TĐK lắp đặt báo %s' % ap.strip(), huong='Ô lấy ngày lắp đặt bằng công thức tra mã PE từ file liên kết ngoài: kiểm mã PE của tủ trong file đó (hoặc cập nhật liên kết) rồi chạy lại')
+                else:
+                    ghi('Thiếu năm', 'Chưa có ngày lắp đặt' + (' (tủ tiếp nhận %s)' % aq if aq else ''), huong='Bổ sung ngày lắp đặt (cột AP) theo hồ sơ tiếp nhận/hoàn công của tủ' if aq else None)
             elif nam < 1975 or nam > nam_nay: ghi('Năm lắp đặt bất thường', 'Năm lắp đặt %s (ô ghi %r)' % (nam, ap))
-            if not re.match(r'PE\d{6,}', str(sv('B', r)).strip().upper()): ghi('Thiếu mã PE', 'Mã PE trong nguồn ghi: %s' % sv('B', r))
+            if not re.match(r'PE\d{6,}', str(sv('B', r)).strip().upper()): ghi('Thiếu mã PE', 'Mã PE trong nguồn ghi: %s' % sv('B', r), huong='Bổ sung mã PE khi có quyết định/biên bản tiếp nhận tủ, rồi chạy lại')
             if sv('E', r) in (None, ''): ghi('Thiếu địa chỉ tủ', 'Ô địa chỉ tủ để trống')
             if sv('C', r) in (None, ''): ghi('Thiếu tên tuyến', 'Ô tên tuyến (cột C) của dòng tủ để trống')
             kids = tu['kids']
@@ -269,8 +284,9 @@ def dung(mau, nguon, co_gia=True, sheets=None, gioi_han=None, tien_do=None, nam_
             same = all(str(sv('C', k)).strip() == str(sv('C', r)).strip() for k in kids)
             parts_f, parts_v = [], []
             for k in kids:
-                if same and len(kids) == 1: parts_f.append('%sF%d' % (q, k)); parts_v.append(str(sv('F', k) or ''))
-                else: parts_f.append('%sC%d&": "&%sF%d' % (q, k, q, k)); parts_v.append('%s: %s' % (sv('C', k), sv('F', k) or ''))
+                fk = 'IF(%sF%d&""="","%s",%sF%d)' % (q, k, CHUA_LT, q, k); vk = str(sv('F', k)) if sv('F', k) not in (None, '') else CHUA_LT
+                if same and len(kids) == 1: parts_f.append(fk); parts_v.append(vk)
+                else: parts_f.append('%sC%d&": "&%s' % (q, k, fk)); parts_v.append('%s: %s' % (sv('C', k), vk))
             lt = '\n'.join(parts_v)
             setf('F10', '&CHAR(10)&'.join(parts_f) if parts_f else '%sF%d&""' % (q, r), lt if parts_f else str(sv('F', r) or ''))
             for c in 'DEF':
@@ -283,8 +299,8 @@ def dung(mau, nguon, co_gia=True, sheets=None, gioi_han=None, tien_do=None, nam_
             for tr, col in MAP.items():
                 v = sv(col, r)
                 if isinstance(v, str) and v.strip(): ghi('Số lượng dạng chữ', 'Cột %s (%s) ghi "%s" — tính là 0' % (col, ws0['B%d' % tr].value, v.strip()))
-                if num(v) < 0: ghi('Số âm', 'Cột %s (%s) = %s' % (col, ws0['B%d' % tr].value, v))
-                if col in COT_DEM and num(v) != int(num(v)): ghi('Số lẻ ở cột đếm', 'Cột %s (%s) = %s' % (col, ws0['B%d' % tr].value, v))
+                if num(v) < 0: ghi('Số âm', 'Cột %s (%s) = %s' % (col, ws0['B%d' % tr].value, vn(v)))
+                if col in COT_DEM and num(v) != int(num(v)): ghi('Số lẻ ở cột đếm', 'Cột %s (%s) = %s' % (col, ws0['B%d' % tr].value, vn(v)))
                 setf('H%d' % tr, 'N(%s%s%d)' % (q, col, r), num(v))
                 ws['H%d' % tr].number_format = '[$-42A]#,##0.0' if (tr in (11, 48, 49, 50) and num(v) != int(num(v))) else '[$-42A]#,##0'
             for tr, ch in SUMROWS.items():
@@ -307,10 +323,10 @@ def dung(mau, nguon, co_gia=True, sheets=None, gioi_han=None, tien_do=None, nam_
             # --- đối chiếu: dòng tủ = tổng các đoạn con; tổng = tổng thành phần
             for col in sorted(set(MAP.values()) - {'H', 'I', 'J'}):
                 if kids and abs(num(sv(col, r)) - sum(num(sv(col, k)) for k in kids)) > 1e-6:
-                    ghi('Dòng tủ lệch tổng đoạn con', 'Cột %s: dòng tủ = %s, tổng đoạn con = %s' % (col, sv(col, r), round(sum(num(sv(col, k)) for k in kids), 2)))
+                    ghi('Dòng tủ lệch tổng đoạn con', 'Cột %s: dòng tủ = %s, tổng đoạn con = %s' % (col, vn(num(sv(col, r))), vn(round(sum(num(sv(col, k)) for k in kids), 2))))
             for tot, parts in ((12, [13, 14]), (15, [16, 17, 18, 19, 20, 21]), (22, [23, 26, 30, 34]), (38, [39, 44, 45, 46, 47]), (48, [49, 50])):
                 s = sum(cv['H%d' % x] for x in parts)
-                if abs(cv['H%d' % tot] - s) > 1e-6: ghi('Tổng lệch cộng thành phần', '%s: tổng = %s, cộng thành phần = %s' % (ws0['B%d' % tot].value, cv['H%d' % tot], s))
+                if abs(cv['H%d' % tot] - s) > 1e-6: ghi('Tổng lệch cộng thành phần', '%s: tổng = %s, cộng thành phần = %s' % (ws0['B%d' % tot].value, vn(cv['H%d' % tot]), vn(s)))
             alltus.append({'row': r, 'nam': nam, 'title': title, 'sheet': SHEET, 'dia_chi': sv('E', r), 'ten': ten_tu, 'pe': sv('B', r), 'duong': sv('C', r),
                            'L51': cv.get('L51', 0), 'H': [cv['H%d' % x] for x in (11, 12, 15, 22, 38, 48)], 'so_doan': len(kids),
                            'src': {col: num(sv(col, r)) for col in MAP.values()}})
@@ -561,7 +577,7 @@ def bao_cao(meta, ten_nguon, ngay=None):
     ws = wb.active; ws.title = 'Tổng hợp'
     ntu = len(meta['tus'])
     setup(ws, 'BÁO CÁO KẾT QUẢ THỰC HIỆN LẬP DANH MỤC TÀI SẢN CHIẾU SÁNG ĐÔ THỊ THEO TỦ ĐIỀU KHIỂN',
-          'Nguồn số liệu: %s · Lập ngày %s · %d tủ / %d phường' % (ten_nguon, ngay.strftime('%d/%m/%Y'), ntu, len(meta['tonghop'])), 12)
+          'Nguồn số liệu: %s · Lập ngày %s · %d tủ / %d phường · Quy tắc điền %s' % (ten_nguon, ngay.strftime('%d/%m/%Y'), ntu, len(meta['tonghop']), meta.get('quy_tac', '')), 12)
     heads = ['STT', 'Phường', 'Số tủ (biểu)', 'Chiều dài tuyến (m)', 'Trạm đèn', 'Bộ đèn', 'Trụ', 'Cần', 'Cáp nguồn (m)', 'Nguyên giá ước tính (đồng)', 'Số tủ thiếu năm', 'Đối chiếu dòng tổng nguồn']
     dc = lambda t: 'Chưa đủ tủ (chạy thử)' if not t.get('du', True) else {True: 'Khớp', False: 'LỆCH', None: 'Không có dòng tổng'}[t['khop']]
     rows = [[i, phuong(t['sheet']), t['so_tu'], *t['tot'], t['gia'], t['thieu_nam'], dc(t)] for i, t in enumerate(meta['tonghop'], 1)]
@@ -569,7 +585,8 @@ def bao_cao(meta, ten_nguon, ngay=None):
     end = table(ws, 4, heads, rows, [5, 22, 9, 13, 9, 9, 9, 9, 13, 20, 9, 16], [None, None, NUM, NUM1, NUM, NUM, NUM, NUM, NUM1, NUM, NUM, None], tot)
     loai = {}
     for c in meta['checks']: loai[c['loai']] = loai.get(c['loai'], 0) + 1
-    ws.cell(end + 2, 1, 'Tồn tại cần xử lý (chi tiết ở sheet "Tồn tại"):').font = F(True, 10)
+    co_tt = len({c['title'] for c in meta['checks'] if c['title'] not in ('', '(Bảng giá)')})
+    ws.cell(end + 2, 1, 'Tồn tại cần xử lý: %d mục, %d tủ có tồn tại (chi tiết ở sheet "Tồn tại"):' % (len(meta['checks']), co_tt)).font = F(True, 10)
     for k, (l, n) in enumerate(sorted(loai.items(), key=lambda x: -x[1]), 1): ws.cell(end + 2 + k, 1, '- %s: %d trường hợp' % (l, n)).font = F(False, 10)
     if not loai: ws.cell(end + 3, 1, '- Không có').font = F(False, 10)
     ws2 = wb.create_sheet('Danh sách tủ')
@@ -584,9 +601,11 @@ def bao_cao(meta, ten_nguon, ngay=None):
             for j in range(1, 16): ws2.cell(4 + i, j).fill = WARN
     ws2.freeze_panes = 'A5'
     ws3 = wb.create_sheet('Tồn tại')
-    setup(ws3, 'CÁC TỒN TẠI CẦN XỬ LÝ', 'Biểu vẫn lập theo đúng số liệu nguồn; các mục dưới đây cần bổ sung hoặc rà lại trong file nguồn', 6)
+    setup(ws3, 'CÁC TỒN TẠI CẦN XỬ LÝ', 'Biểu vẫn lập theo đúng số liệu nguồn; các mục dưới đây cần bổ sung hoặc rà lại trong file nguồn', 8)
     cs = sorted(meta['checks'], key=lambda c: (LOAI_TT.index(c['loai']) if c['loai'] in LOAI_TT else 99, c['title']))
-    table(ws3, 4, ['STT', 'Loại tồn tại', 'Phường', 'Sheet biểu', 'Tên tủ điều khiển', 'Nội dung'], [[i, c['loai'], phuong(c['sheet']), c['title'], c['ten'], c['nd']] for i, c in enumerate(cs, 1)] or [['', 'Không có', '', '', '', '']], [5, 26, 18, 28, 28, 55])
+    table(ws3, 4, ['STT', 'Loại tồn tại', 'Phường', 'Sheet biểu', 'Tên tủ điều khiển', 'Nội dung', 'Dòng nguồn', 'Hướng xử lý'],
+          [[i, c['loai'], phuong(c['sheet']), c['title'], c['ten'], c['nd'], c.get('dong', ''), c.get('huong', '')] for i, c in enumerate(cs, 1)] or [['', 'Không có', '', '', '', '', '', '']],
+          [5, 20, 15, 24, 22, 40, 20, 34])
     return wb
 
 

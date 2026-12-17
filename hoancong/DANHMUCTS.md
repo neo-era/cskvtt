@@ -68,4 +68,13 @@ Giữ nguyên bảng quy tắc trong SKILL.md: dòng 10, cột (5), dòng nhóm,
   - **Offline:** `sw.js` và `build.sh` có thêm `dmts.js` và `dmts.css`.
   - **Bộ nhớ:** đọc file nguồn `read_only`, giải phóng giữa các bước.
 - **Đo được:** `test_dmts` 39/39; Playwright 24/24. Trên trình duyệt: 402 tủ / 7 phường, Excel + 7 PDF + báo cáo hết 62 s. Hồi quy: `test_ct` 80/80, Playwright tab Công trình 29/29, `test_bcsc` 60/60; `test_pdf` 25/26, mục lỗi đã có từ trước, không do lần sửa này.
+- **17/12/2026 — Chốt 2 — chuyên gia nghiệp vụ:** DUYỆT CÓ ĐIỀU KIỆN. Kiểm cả 402 biểu theo từng ô, đối chiếu với dòng nguồn: 0 lệch. 37 tồn tại đều đúng thực tế.
+  - **Bắt buộc, đã sửa:** sheet Tồn tại của báo cáo thêm cột "Dòng nguồn" và "Hướng xử lý". Hướng xử lý ghi riêng cho từng ca: #N/A do file liên kết ngoài, tủ mới chỉ ghi "PE".
+  - **NÊN, đã nhận:**
+    - ô C10/E10 còn thiếu (chỉ ghi "PE", địa chỉ trống) giữ vàng;
+    - lý trình trống ghi "(chưa có lý trình)";
+    - số trong câu tồn tại ghi kiểu Việt Nam;
+    - trang Tổng hợp ghi tổng số tồn tại và số tủ có tồn tại, kèm số bản quy tắc.
+  - **NÊN, chưa làm:** nới cột F của mẫu (nằm trong file mẫu); lỗi nội dung mẫu ("[….]", dấu `"` thừa ở 3.4, độ mạ ≥55 µm khác ≥80 µm) — báo anh Lâm sửa mẫu.
+  - test_dmts 42/42.
 <!-- {% endraw %} -->

@@ -87,4 +87,16 @@ Giữ nguyên bảng quy tắc trong SKILL.md: dòng 10, cột (5), dòng nhóm,
     - báo cáo khi bỏ Nguyên giá ghi "không điền".
   - **Chưa làm:** trang mồ côi của báo cáo PDF; tương phản thanh tiến độ ở giao diện tối.
   - Sau khi sửa: test_dmts 42/42; Playwright 24/24 (402 tủ trong 67 s); Playwright tab Công trình 29/29.
+
+## 6. Kiểu "Mỗi phường 1 sheet" (v3.2.0, 17/12/2026)
+- **Yêu cầu anh Lâm:** thêm tùy chọn chạy theo file mẫu chốt "Danh mục tài sản theo tủ - 59 Cầu Kiệu A4 ngang-mẫu chốt": 1 phường = 1 sheet (không phải mỗi tủ 1 sheet), giữ link công thức, không xuất PDF.
+- **Mẫu chốt:** 1 sheet; dòng 1–4 tiêu đề (in lặp $3:$4); mỗi tủ 1 khối 44 dòng = dòng "Tên tuyến đường" + 40 dòng tài sản + "TỔNG CỘNG" + 2 dòng trống; cuối sheet "Ghi chú hướng dẫn kê khai" + "NGƯỜI LẬP BIỂU". Cột H số lượng, S đơn giá (nền xanh), T = H×S, T đầu khối = SUM khối. Cột I (năm đầu tư) để trống, J = năm lắp đặt tủ.
+- **Kết quả:** chèn vào bản sao file nguồn, mỗi sheet phường nguồn → 1 sheet tên bỏ hậu tố "(…)" (vd "59.Cầu Kiệu(PN)" → "59.Cầu Kiệu"); vùng in A1:T…, lặp tiêu đề $3:$4. Báo cáo kết quả chỉ xlsx.
+- **Nhận diện cột nguồn theo tiêu đề** (dùng chung cả 2 kiểu): file Q10/Q11 (B mã PE, C tuyến, D tủ…), file PN có thêm cột "Phường/Xã" (tuyến D, tủ E, năm AP "Năm lắp đặt"), sheet Công viên Gia Định (không có cột Phường/Xã, năm AO); không có cột đèn "Khác" thì dòng 3.6 = 0. Dòng tổng: "pe" cột B, "TỔNG CỘNG" cột A, hoặc dòng cuối không chữ có số. Đoạn con không ghi tên tuyến thì lý trình lấy tên đoạn (giống mẫu chốt, vd "KC_CBT_1: 1 - 5"). Cột "Năm lắp đặt" ghi năm dạng chữ "2013" là hợp lệ.
+- **Tiêu chí (đo được):** đối chiếu từng ô A..T với mẫu chốt 59.Cầu Kiệu (49 khối, 2160 dòng) = 0 lệch (lý trình so bỏ khoảng trắng); 159 tủ PN = đếm độc lập; tổng 35 cột khớp dòng tổng 4 phường; LibreOffice tính lại 13.825 ô công thức = giá trị ghi sẵn; chỉ 4 phần khung nguồn đổi; nguồn Q10/Q11 với mẫu chốt: 402 tủ / 7 sheet đạt.
+- **Kiểm:** `python3 tests/test_dmts_phuong.py <mẫu chốt> <nguồn PN> [<nguồn Q10/Q11>]` 28/28; test_dmts (kiểu cũ) 42/42; Playwright kiểu phường 20/20, kiểu tủ 21/21.
+- **Nhật ký duyệt Chốt 2 (18/12/2026):**
+  - Chuyên gia nghiệp vụ: DUYỆT CÓ ĐIỀU KIỆN — dò 159/159 tủ, 0 lệch; sheet 59.Cầu Kiệu trùng mẫu chốt 0 ô lệch. Bắt buộc đã áp: giữ hậu tố phường trong tên sheet ("23.Công viên Gia Định - P.ĐN"); cột Phường của báo cáo ghi tên phường chuẩn ("Đức Nhuận (Công viên Gia Định)"); anh Lâm chọn để Công viên Gia Định sheet riêng. NÊN chưa làm (báo anh): dòng TỔNG CỘNG mỗi khối ra 0 do công thức của mẫu; năm lắp đặt 2025–2026 có thể là năm thay tủ.
+  - QA: DUYỆT CÓ ĐIỀU KIỆN — kiểu cũ so 416 sheet với bản trước: 0 lệch. Bắt buộc đã áp: mẫu chốt 1 khối không còn lỗi (chân sheet bắt đầu từ dòng có chữ; công thức chưa tính được → báo rõ); đoạn con không tên tuyến lẫn tên đoạn → chỉ ghi lý trình (không "None"); sheet phường không có tủ → tồn tại + dòng 0 tủ.
+  - Sau khi sửa: test_dmts_phuong 33/33; test_dmts 42/42; Playwright kiểu phường 20/20, kiểu tủ 21/21.
 <!-- {% endraw %} -->

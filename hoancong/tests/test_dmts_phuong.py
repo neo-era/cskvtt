@@ -67,7 +67,7 @@ wbn.close()
 
 print('2. Dữ liệu thật Phú Nhuận')
 t0 = time.time(); bb, mm = dmts.dung_phuong(MAU, NGUON); kk = dmts.chen(bb, NGUON, mm); tg = time.time() - t0
-T('mỗi phường 1 sheet, tên theo mẫu (bỏ hậu tố "(PN)")', mm['names'] == ['23.Công viên Gia Định', '59.Cầu Kiệu', '60.Đức Nhuận', '61.Phú Nhuận'], mm['names'])
+T('mỗi phường 1 sheet, tên theo mẫu (bỏ hậu tố quận "(PN)", giữ hậu tố phường " - P.ĐN")', mm['names'] == ['23.Công viên Gia Định - P.ĐN', '59.Cầu Kiệu', '60.Đức Nhuận', '61.Phú Nhuận'], mm['names'])
 T('đủ 159 tủ = đếm độc lập', len(mm['tus']) == 159 == sum(t['so_tu_doc_lap'] for t in mm['tonghop']))
 tc = dmts.tieu_chi(NGUON, kk, mm)
 T('tiêu chí trong app đều đạt (%s)' % '; '.join('%s: %s' % (a, c) for a, b, c in tc), all(b for a, b, c in tc), tc)
@@ -114,7 +114,7 @@ print('5. Báo cáo + chạy thử')
 w = dmts.bao_cao(mm, 'nguon.xlsx')
 T('báo cáo 3 sheet, danh sách 159 tủ', w.sheetnames == ['Tổng hợp', 'Danh sách tủ', 'Tồn tại'] and w['Danh sách tủ'].max_row == 4 + 159)
 b5, m5 = dmts.dung_phuong(MAU, NGUON, gioi_han=5)
-T('chạy thử 5 tủ → 1 sheet, 5 khối, không đối chiếu tổng', len(m5['tus']) == 5 and m5['names'] == ['23.Công viên Gia Định', '59.Cầu Kiệu'] or len(m5['tus']) == 5, m5['names'])
+T('chạy thử 5 tủ → 1 sheet, 5 khối, không đối chiếu tổng', len(m5['tus']) == 5 and m5['names'] == ['23.Công viên Gia Định - P.ĐN', '59.Cầu Kiệu'] or len(m5['tus']) == 5, m5['names'])
 b1, m1 = dmts.dung_phuong(MAU, NGUON, sheets=['60.Đức Nhuận(PN)'])
 T('chọn 1 phường → 1 sheet 41 khối', m1['names'] == ['60.Đức Nhuận'] and len(m1['tus']) == 41)
 
@@ -135,6 +135,28 @@ T('đưa mẫu chốt vào kiểu "mỗi tủ" → báo rõ', 'Danh muc tai san'
 T('chạy lại trên file đã chèn → báo trùng sheet', 'trùng tên' in (loi_(lambda: dmts.chen(bb, kk, mm)) or ''))
 ng2 = sua_nguon(lambda wb: wb['59.Cầu Kiệu(PN)'].__setitem__('AD3', 'Lạ'))
 T('nguồn lệch tiêu đề nhóm Cần → dừng, báo cột', 'Cần' in (loi_(lambda: dmts.dung_phuong(MAU, ng2)) or ''))
+
+print('6b. Ca xấu do QA phát hiện')
+ds = [t['sheet'] for t in mm['tonghop']]
+T('tên phường chuẩn: "59.Cầu Kiệu(PN)" → Cầu Kiệu; "(P.ĐN)" → Đức Nhuận (Công viên Gia Định)',
+  dmts.ten_phuong('59.Cầu Kiệu(PN)', ds) == 'Cầu Kiệu' and dmts.ten_phuong('23.Công viên Gia Định (P.ĐN)', ds) == 'Đức Nhuận (Công viên Gia Định)')
+T('báo cáo: cột Phường là tên phường chuẩn', [w['Tổng hợp'].cell(r, 2).value for r in range(5, 9)] == ['Đức Nhuận (Công viên Gia Định)', 'Cầu Kiệu', 'Đức Nhuận', 'Phú Nhuận'],
+  [w['Tổng hợp'].cell(r, 2).value for r in range(5, 9)])
+m1k = openpyxl.load_workbook(io.BytesIO(MAU)); w1 = m1k.worksheets[0]; w1.delete_rows(49, 2158 - 49 + 1)
+for rg in list(w1.merged_cells.ranges):
+    if rg.min_row > 48: w1.merged_cells.remove(rg)
+w1.merge_cells('A49:P49'); w1.merge_cells('A50:E50'); w1.merge_cells('K50:O50')
+o = io.BytesIO(); m1k.save(o); MAU1 = o.getvalue()
+r1 = loi_(lambda: dmts.chen(*(lambda bm: (bm[0], NGUON, bm[1]))(dmts.dung_phuong(MAU1, NGUON))))
+T('mẫu chốt chỉ 1 khối (2 dòng trống còn công thức) → chạy được, không lỗi', r1 is None, r1)
+ng3 = sua_nguon(lambda wb: (wb['59.Cầu Kiệu(PN)'].__setitem__('D13', None), wb['59.Cầu Kiệu(PN)'].__setitem__('E13', None)))
+b3, m3 = dmts.dung_phuong(MAU, ng3, sheets=['59.Cầu Kiệu(PN)'])
+T('đoạn con không tên tuyến lẫn tên đoạn → lý trình chỉ "1 - 6", không "None"', m3['cache']['59.Cầu Kiệu']['F49'] == '1 - 6', m3['cache']['59.Cầu Kiệu']['F49'])
+def them_rong(wb):
+    x = wb.copy_worksheet(wb['59.Cầu Kiệu(PN)']); x.title = '62.Rỗng(PN)'; x.delete_rows(7, 200)
+ng4 = sua_nguon(them_rong)
+b4, m4 = dmts.dung_phuong(MAU, ng4)
+T('sheet phường không có tủ → tồn tại + dòng 0 tủ trong tổng hợp', any(c['loai'] == 'Sheet phường không có tủ' for c in m4['checks']) and any(t['sheet'] == '62.Rỗng(PN)' and t['so_tu'] == 0 for t in m4['tonghop']))
 
 if NGUON2:
     print('7. Nguồn Q10/Q11 (bố cục cũ, có cột đèn Khác) với mẫu chốt')

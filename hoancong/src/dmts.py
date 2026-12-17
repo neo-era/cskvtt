@@ -87,6 +87,7 @@ HUONG = {
     'Dòng tủ lệch tổng đoạn con': 'Kiểm lại số liệu dòng tủ và các đoạn tuyến con',
     'Đơn giá trống': 'Bổ sung đơn giá trong sheet "Bảng giá ước tính" của file mẫu',
     'Sheet phường đang ẩn': 'Sheet bị ẩn nên không lập biểu — bỏ ẩn nếu cần lập',
+    'Sheet phường không có tủ': 'Kiểm lại sheet: chưa có dòng tủ (mã PE + tên tủ) nên không lập sheet danh mục',
 }
 LOAI_TT = list(HUONG)
 COT_DEM = set(MAP.values()) - {'G', 'AM', 'AN', 'AO'}          # cột đếm (phải số nguyên); G, AM–AO là chiều dài (m)
@@ -358,7 +359,8 @@ def dung(mau, nguon, co_gia=True, sheets=None, gioi_han=None, tien_do=None, nam_
                 if same and len(kids) == 1: parts_f.append(fk); parts_v.append(vk)
                 else:
                     kc = 'C' if sv('C', k) not in (None, '') else 'D'          # đoạn không ghi tên tuyến: lấy tên đoạn
-                    parts_f.append('%s%s%d&": "&%s' % (q, sv.L(kc), k, fk)); parts_v.append('%s: %s' % (sv(kc, k), vk))
+                    if sv(kc, k) in (None, ''): parts_f.append(fk); parts_v.append(vk)       # không tên tuyến lẫn tên đoạn: chỉ lý trình
+                    else: parts_f.append('%s%s%d&": "&%s' % (q, sv.L(kc), k, fk)); parts_v.append('%s: %s' % (sv(kc, k), vk))
             lt = '\n'.join(parts_v)
             setf('F10', '&CHAR(10)&'.join(parts_f) if parts_f else '%s%s%d&""' % (q, sv.L('F'), r), lt if parts_f else str(sv('F', r) or ''))
             for c in 'DEF':
@@ -529,6 +531,7 @@ def chen(built, nguon, meta):
             f, v = c.find(N + 'f'), c.find(N + 'v')
             if f is not None:
                 if v is None: v = ET.SubElement(c, N + 'v')
+                if c.get('r') not in cv: raise LoiDuLieu('Sheet "%s": ô %s có công thức nhưng chưa tính được giá trị — file mẫu có công thức lạ ngoài các khối, kiểm lại file mẫu.' % (name, c.get('r')))
                 val = cv[c.get('r')]
                 if isinstance(val, str): c.set('t', 'str'); v.text = val
                 else:
@@ -629,7 +632,8 @@ def bao_cao(meta, ten_nguon, ngay=None):
     thin = Side(style='thin'); BD = Border(left=thin, right=thin, top=thin, bottom=thin)
     HD = PatternFill('solid', fgColor='E8EEF5'); WARN = PatternFill('solid', fgColor='FFF2CC')
     NUM, NUM1 = '[$-42A]#,##0', '[$-42A]#,##0.0'
-    def phuong(s): return re.sub(r'^\d+\.', '', s)
+    ds_sheet = [t['sheet'] for t in meta['tonghop']]
+    def phuong(s): return ten_phuong(s, ds_sheet)
     def table(ws, r0, heads, rows, widths, fmts=None, total=None):
         for j, h in enumerate(heads, 1):
             c = ws.cell(r0, j, h); c.font = F(True, 10); c.fill = HD; c.border = BD
@@ -691,6 +695,27 @@ def bao_cao(meta, ten_nguon, ngay=None):
     return wb
 
 
+def _tat(s):
+    return ''.join(w[0] for w in unicodedata.normalize('NFC', s).split() if w).upper()
+
+
+def ten_phuong(sheet, ds=()):
+    """Tên phường chuẩn từ tên sheet: "59.Cầu Kiệu(PN)" -> "Cầu Kiệu"; "23.Công viên Gia Định (P.ĐN)" -> "Đức Nhuận (Công viên Gia Định)"
+    khi "ĐN" là chữ đầu tên một sheet phường khác."""
+    m = re.search(r'\s*\(([^()]*)\)\s*$', sheet)
+    goc = re.sub(r'^\d+\.\s*', '', sheet[:m.start()] if m else sheet).strip()
+    hau = m.group(1).strip() if m else ''
+    mp = re.match(r'(?i)(?:p\.|phường\s*)(.+)$', hau)
+    if mp:
+        viet = unicodedata.normalize('NFC', mp.group(1)).replace(' ', '').upper()
+        for o in ds:
+            if o == sheet: continue
+            ten = ten_phuong(o)
+            if _tat(ten) == viet or ten.upper() == viet: return '%s (%s)' % (ten, goc)
+        return '%s (%s)' % (hau, goc)
+    return goc
+
+
 def tieu_chi(nguon, ketqua, meta):
     """Đối chiếu tiêu chí (chạy trong trình duyệt): trả danh sách (tên, đạt, ghi chú)."""
     za, zb = zipfile.ZipFile(io.BytesIO(nguon)), zipfile.ZipFile(io.BytesIO(ketqua))
@@ -733,7 +758,10 @@ def mau_phuong(wb):
         L = (dau[1] - r0) if len(dau) > 1 else (rt - r0 + 3)
         # chân sheet: sau dòng TỔNG CỘNG cuối cùng
         cuoi = max(r for r in range(r0, ws.max_row + 1) if _has(B(r), 'TỔNG CỘNG'))
-        chan = [r for r in range(cuoi + 1, ws.max_row + 1) if any(c.value not in (None, '') for c in ws[r])]
+        co_chu = lambda r: any(ws.cell(r, c).value not in (None, '') and not (isinstance(ws.cell(r, c).value, str) and ws.cell(r, c).value.startswith('='))
+                               for c in range(1, 20))
+        chan = [r for r in range(cuoi + 1, ws.max_row + 1) if co_chu(r)]
+        chan = [r for r in range(chan[0], ws.max_row + 1) if any(c.value not in (None, '') for c in ws[r])] if chan else []
         return {'ws': ws, 'r0': r0, 'rt': rt, 'L': L, 'chan': (chan[0], chan[-1]) if chan else None, 'cuoi': cuoi}
     return None
 
@@ -749,7 +777,11 @@ def kieu_mau(mau):
 
 
 def _ten_sheet_phuong(SHEET, used):
-    t = unicodedata.normalize('NFC', re.sub(r'\s*\([^()]*\)\s*$', '', SHEET).strip()) or SHEET
+    m = re.search(r'\s*\(([^()]*)\)\s*$', SHEET)
+    hau = m.group(1).strip() if m else ''
+    goc_ = SHEET[:m.start()].strip() if m else SHEET
+    # hậu tố là phường (vd "(P.ĐN)") thì giữ lại cho biết tài sản thuộc phường nào; hậu tố quận (vd "(PN)", "(Q10)") thì bỏ
+    t = unicodedata.normalize('NFC', (goc_ + ' - ' + hau) if re.match(r'(?i)(p\.|phường|x\.|xã)', hau) else goc_) or SHEET
     for ch in "[]:*?/\\'": t = t.replace(ch, '-')
     while _u16(t) > 31: t = t[:-1]
     goc, k = t, 2
@@ -815,6 +847,8 @@ def dung_phuong(mau, nguon, sheets=None, gioi_han=None, tien_do=None, nam_nay=No
         tus, thieu_ten, mo_coi = TIM[SHEET]
         for r in thieu_ten: note(SHEET, '', str(sv('B', r)), 'Tủ thiếu tên (không lập biểu)', 'Dòng %d có mã "%s" nhưng không có tên tủ' % (r, sv('B', r)), '%s!%d' % (SHEET, r))
         for r in mo_coi: note(SHEET, '', '', 'Dòng không thuộc tủ nào', 'Dòng %d có số liệu nhưng không nằm dưới tủ nào' % r, '%s!%d' % (SHEET, r))
+        if not tus and not thieu_ten and not mo_coi and not gioi_han:
+            note(SHEET, '', '', 'Sheet phường không có tủ', 'Sheet "%s" không có dòng tủ nào (mã PE + tên tủ) — không lập sheet' % SHEET)
         if gioi_han: tus = tus[:max(0, gioi_han - da)]
         if not tus: continue
         title = _ten_sheet_phuong(SHEET, used)
@@ -883,8 +917,9 @@ def dung_phuong(mau, nguon, sheets=None, gioi_han=None, tien_do=None, nam_nay=No
                 vk = str(sv('F', k)) if sv('F', k) not in (None, '') else CHUA_LT
                 if same and len(kids) == 1: parts_f.append(fk); parts_v.append(vk)
                 else:
-                    kc = 'C' if sv('C', k) not in (None, '') else 'D'
-                    parts_f.append('%s%s%d&": "&%s' % (q, sv.L(kc), k, fk)); parts_v.append('%s: %s' % (sv(kc, k), vk))
+                    kc = 'C' if sv('C', k) not in (None, '') else 'D'          # đoạn không ghi tên tuyến: lấy tên đoạn
+                    if sv(kc, k) in (None, ''): parts_f.append(fk); parts_v.append(vk)       # không tên tuyến lẫn tên đoạn: chỉ lý trình
+                    else: parts_f.append('%s%s%d&": "&%s' % (q, sv.L(kc), k, fk)); parts_v.append('%s: %s' % (sv(kc, k), vk))
             lt = '\n'.join(parts_v)
             setf('F%d' % b0, '&CHAR(10)&'.join(parts_f) if parts_f else '%s%s%d&""' % (q, sv.L('F'), r), lt if parts_f else str(sv('F', r) or ''))
             def lines(txt, w):                              # xuống dòng theo TỪ như Excel (không cắt giữa từ)
@@ -965,7 +1000,7 @@ def dung_phuong(mau, nguon, sheets=None, gioi_han=None, tien_do=None, nam_nay=No
     tonghop = []
     for SHEET in SHEETS:
         t = [x for x in alltus if x['sheet'] == SHEET]; sv = LUOI[SHEET]
-        if not t: continue
+        if not t and (gioi_han or TIM[SHEET][0]): continue
         tot = [sum(x['H'][k] for x in t) for k in range(6)]
         src6 = [num(sv(c, sv.tong)) for c in ('G', 'H', 'K', 'R', 'AD', 'AM')] if sv.tong else None
         du = len(t) == len(TIM[SHEET][0])

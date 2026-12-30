@@ -87,6 +87,7 @@ HUONG = {
     'Dòng tủ lệch tổng đoạn con': 'Kiểm lại số liệu dòng tủ và các đoạn tuyến con',
     'Đơn giá trống': 'Bổ sung đơn giá trong sheet "Bảng giá ước tính" của file mẫu',
     'Sheet phường đang ẩn': 'Sheet bị ẩn nên không lập biểu — bỏ ẩn nếu cần lập',
+    'Đoạn con thiếu tên đường': 'Bổ sung tên đường cho đoạn con trong file nguồn (hiện lý trình đang ghi theo mã đoạn)',
     'Sheet phường không có tủ': 'Kiểm lại sheet: chưa có dòng tủ (mã PE + tên tủ) nên không lập sheet danh mục',
 }
 LOAI_TT = list(HUONG)
@@ -254,7 +255,7 @@ def nam_lap_dat(ap, chi_nam=False):
         s = ap.strip()
         if re.fullmatch(r'\d{4}', s[-4:]):
             sai = None
-            if chi_nam and re.fullmatch(r'\d{4}', s): return int(s), None      # cột "Năm lắp đặt": ghi năm dạng chữ là hợp lệ
+            if re.fullmatch(r'\d{4}', s) and 1900 <= int(s) <= 2100: return int(s), None      # ghi thẳng số năm dạng chữ ("1994") là hợp lệ
             m = re.fullmatch(r'(\d{1,2})/(\d{1,2})/(\d{4})', s)
             try:
                 if not m: raise ValueError
@@ -359,6 +360,7 @@ def dung(mau, nguon, co_gia=True, sheets=None, gioi_han=None, tien_do=None, nam_
                 if same and len(kids) == 1: parts_f.append(fk); parts_v.append(vk)
                 else:
                     kc = 'C' if sv('C', k) not in (None, '') else 'D'          # đoạn không ghi tên tuyến: lấy tên đoạn
+                    if kc == 'D': ghi('Đoạn con thiếu tên đường', 'Đoạn "%s" (dòng %d) để trống tên đường, lý trình ghi theo mã đoạn' % (sv('D', k) or '', k), '%s!%d' % (SHEET, k))
                     if sv(kc, k) in (None, ''): parts_f.append(fk); parts_v.append(vk)       # không tên tuyến lẫn tên đoạn: chỉ lý trình
                     else: parts_f.append('%s%s%d&": "&%s' % (q, sv.L(kc), k, fk)); parts_v.append('%s: %s' % (sv(kc, k), vk))
             lt = '\n'.join(parts_v)
@@ -372,7 +374,7 @@ def dung(mau, nguon, co_gia=True, sheets=None, gioi_han=None, tien_do=None, nam_
             # --- cột H: số lượng/khối lượng
             for tr, col in MAP.items():
                 v = sv(col, r)
-                if isinstance(v, str) and v.strip(): ghi('Số lượng dạng chữ', 'Cột %s (%s) ghi "%s" — tính là 0' % (sv.L(col), ws0['B%d' % tr].value, v.strip()))
+                if isinstance(v, str) and v.strip() not in ('', '-', '–', '—'): ghi('Số lượng dạng chữ', 'Cột %s (%s) ghi "%s" — tính là 0' % (sv.L(col), ws0['B%d' % tr].value, v.strip()))
                 if num(v) < 0: ghi('Số âm', 'Cột %s (%s) = %s' % (sv.L(col), ws0['B%d' % tr].value, vn(v)))
                 if col in COT_DEM and num(v) != int(num(v)): ghi('Số lẻ ở cột đếm', 'Cột %s (%s) = %s' % (sv.L(col), ws0['B%d' % tr].value, vn(v)))
                 if sv.L(col): setf('H%d' % tr, 'N(%s%s%d)' % (q, sv.L(col), r), num(v))
@@ -744,12 +746,18 @@ def tieu_chi(nguon, ketqua, meta):
 from openpyxl.formula.translate import Translator
 
 
+def _la_bieu_phuong(ws):
+    """Sheet biểu mẫu chốt: có dòng tiêu đề bảng STT / Tên tài sản (20 dòng đầu)."""
+    return next((r for r in range(1, min(ws.max_row, 30) + 1) if _has(ws.cell(r, 1).value, 'STT') and _has(ws.cell(r, 2).value, 'Tên tài sản')), None)
+
+
 def mau_phuong(wb):
-    """Nhận diện mẫu chốt (mỗi phường 1 sheet). Trả dict bố cục hoặc None nếu không phải kiểu này."""
+    """Nhận diện mẫu chốt (mỗi phường 1 sheet). File mẫu có thể là cả workbook kết quả lần trước (sheet nguồn + sheet biểu):
+    lấy SHEET BIỂU ĐẦU TIÊN làm mẫu. Ô "Tên tuyến đường" có thể là chữ hoặc công thức. Trả dict bố cục hoặc None."""
     for ws in wb.worksheets:
-        if ws.sheet_state != 'visible': continue
+        if ws.sheet_state != 'visible' or not _la_bieu_phuong(ws): continue
         B = lambda r: ws.cell(r, 2).value
-        dau = [r for r in range(1, min(ws.max_row, 400) + 1) if isinstance(B(r), str) and B(r).strip().lower().startswith('tên tuyến')]
+        dau = [r for r in range(1, ws.max_row + 1) if _has(B(r), 'Tên tuyến đường')]
         if not dau: continue
         r0 = dau[0]
         rt = next((r for r in range(r0 + 1, min(ws.max_row, r0 + 80) + 1) if _has(B(r), 'TỔNG CỘNG')), None)
@@ -796,7 +804,7 @@ _RE_HS = re.compile(r'^=\+?H(\d+)\*S(\d+)$')
 _RE_SUM = re.compile(r'^=SUM\(([A-Z]+)(\d+):\1(\d+)\)$')
 
 
-def dung_phuong(mau, nguon, sheets=None, gioi_han=None, tien_do=None, nam_nay=None):
+def dung_phuong(mau, nguon, sheets=None, gioi_han=None, tien_do=None, nam_nay=None, co_gia=True):
     """Dựng mỗi phường 1 sheet theo mẫu chốt. Trả (built_bytes, meta) — cùng dạng meta với dung() để chen()/bao_cao() dùng lại."""
     nam_nay = nam_nay or datetime.date.today().year
     srcwb = _doc_nguon(nguon)
@@ -918,6 +926,7 @@ def dung_phuong(mau, nguon, sheets=None, gioi_han=None, tien_do=None, nam_nay=No
                 if same and len(kids) == 1: parts_f.append(fk); parts_v.append(vk)
                 else:
                     kc = 'C' if sv('C', k) not in (None, '') else 'D'          # đoạn không ghi tên tuyến: lấy tên đoạn
+                    if kc == 'D': ghi('Đoạn con thiếu tên đường', 'Đoạn "%s" (dòng %d) để trống tên đường, lý trình ghi theo mã đoạn' % (sv('D', k) or '', k), '%s!%d' % (SHEET, k))
                     if sv(kc, k) in (None, ''): parts_f.append(fk); parts_v.append(vk)       # không tên tuyến lẫn tên đoạn: chỉ lý trình
                     else: parts_f.append('%s%s%d&": "&%s' % (q, sv.L(kc), k, fk)); parts_v.append('%s: %s' % (sv(kc, k), vk))
             lt = '\n'.join(parts_v)
@@ -933,7 +942,7 @@ def dung_phuong(mau, nguon, sheets=None, gioi_han=None, tien_do=None, nam_nay=No
             H = {}
             for tr, col in MAP.items():
                 v = sv(col, r); ref = 'H%d' % (b0 + tr - 10)
-                if isinstance(v, str) and v.strip(): ghi('Số lượng dạng chữ', 'Cột %s (%s) ghi "%s" — tính là 0' % (sv.L(col), NHAN(tr), v.strip()))
+                if isinstance(v, str) and v.strip() not in ('', '-', '–', '—'): ghi('Số lượng dạng chữ', 'Cột %s (%s) ghi "%s" — tính là 0' % (sv.L(col), NHAN(tr), v.strip()))
                 if num(v) < 0: ghi('Số âm', 'Cột %s (%s) = %s' % (sv.L(col), NHAN(tr), vn(v)))
                 if col in COT_DEM and num(v) != int(num(v)): ghi('Số lẻ ở cột đếm', 'Cột %s (%s) = %s' % (sv.L(col), NHAN(tr), vn(v)))
                 if sv.L(col): setf(ref, 'N(%s%s%d)' % (q, sv.L(col), r), num(v))
@@ -968,6 +977,11 @@ def dung_phuong(mau, nguon, sheets=None, gioi_han=None, tien_do=None, nam_nay=No
                     m2 = _RE_SUM.match(f) if isinstance(f, str) else None
                     if m2 and cell.coordinate not in cv:
                         cv[cell.coordinate] = sum(num(cv.get('%s%d' % (m2.group(1), x), ws['%s%d' % (m2.group(1), x)].value)) for x in range(int(m2.group(2)), int(m2.group(3)) + 1))
+            if not co_gia:                                   # không điền giá: bỏ đơn giá (số) cột S và công thức cột T của khối
+                for k in range(len(sotu_dong)):
+                    t_, s_ = ws['T%d' % (b0 + k)], ws['S%d' % (b0 + k)]
+                    if t_.value is not None: t_.value = None; cv.pop(t_.coordinate, None)
+                    if k > 0 and isinstance(s_.value, (int, float)): s_.value = None
             gia = num(cv.get('T%d' % b0, 0))
             alltus.append({'row': r, 'nam': nam, 'title': nhan_tu, 'sheet': SHEET, 'dia_chi': sv('E', r), 'ten': ten_tu, 'pe': sv('B', r), 'duong': sv('C', r),
                            'L51': gia, 'H': [H[x] for x in (11, 12, 15, 22, 38, 48)], 'so_doan': len(kids), 'bieu': title, 'dong_bieu': b0,
@@ -1014,6 +1028,6 @@ def dung_phuong(mau, nguon, sheets=None, gioi_han=None, tien_do=None, nam_nay=No
         tonghop.append({'sheet': SHEET, 'so_tu': len(t), 'so_tu_doc_lap': dem_tu_doc_lap(sv), 'tot': tot, 'src': src6, 'khop': ok, 'du': du, 'lech': lech,
                         'gia': sum(x['L51'] for x in t), 'thieu_nam': sum(1 for x in t if x['nam'] == ''), 'bieu': bysheet.get(SHEET, [''])[0]})
     for x in alltus: x.pop('src', None)
-    meta = {'kieu': 'phuong', 'quy_tac': 'v1.2 mỗi phường 1 sheet (mẫu chốt 17/12/2026)', 'bieu': names, 'co_gia': True, 'names': names, 'cache': cache,
+    meta = {'kieu': 'phuong', 'quy_tac': 'v1.3 mỗi phường 1 sheet (mẫu chốt 17/12/2026; mẫu có thể là workbook kết quả)', 'bieu': names, 'co_gia': co_gia, 'names': names, 'cache': cache,
             'checks': checks, 'tus': alltus, 'bysheet': bysheet, 'tonghop': tonghop, 'in': in_}
     return out.getvalue(), meta

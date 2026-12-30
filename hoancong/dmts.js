@@ -112,8 +112,8 @@
       el('div', {class: 'row'},
         el('div', {}, el('label', {class: 'lb', for: 'tsPham', text: 'Phạm vi'}), sel),
         el('div', {}, el('label', {class: 'lb', for: 'tsTen', text: 'Tên bộ hồ sơ (gắn vào tên file)'}), ten, g)),
-      phuong ? el('p', {class: 'hint', text: 'Cột đơn giá (S) và giá trị ước tính (T = số lượng × đơn giá) giữ như file mẫu chốt.'})
-        : el('label', {class: 'ts-chk', for: 'tsGia'}, cb, 'Điền cột Nguyên giá ước tính (theo sheet "Bảng giá ước tính" của file mẫu)')));
+      el('label', {class: 'ts-chk', for: 'tsGia'}, cb, phuong ? 'Điền đơn giá (cột S) và giá trị ước tính (T = số lượng × đơn giá) theo file mẫu chốt'
+        : 'Điền cột Nguyên giá ước tính (theo sheet "Bảng giá ước tính" của file mẫu)')));
   }
   function buoc3() {
     const san = S.mau && S.nguon && S.phuong && !S.chay;

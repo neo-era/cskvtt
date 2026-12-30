@@ -1,5 +1,5 @@
 # Kiểm kiểu "mỗi phường 1 sheet" của tab Tài sản theo tủ (dmts.dung_phuong) — tiêu chí trong DANHMUCTS.md mục 9.
-# Chạy: python3 tests/test_dmts_phuong.py <mẫu chốt.xlsx> <nguồn PN.xlsx> [<nguồn Q10/Q11.xlsx>]
+# Chạy: python3 tests/test_dmts_phuong.py <mẫu chốt.xlsx> <nguồn PN.xlsx> [<nguồn Q10/Q11.xlsx> [<mẫu = workbook kết quả .xlsx>]]
 # Dữ liệu thật để NGOÀI repo (repo công khai). Cần LibreOffice (soffice) cho phép kiểm tính lại công thức.
 import sys, os, io, re, json, zipfile, subprocess, tempfile, time
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(HERE, '..', 'src'))
@@ -15,6 +15,7 @@ def T(ten, dk, chi=None):
 
 MAU, NGUON = open(sys.argv[1], 'rb').read(), open(sys.argv[2], 'rb').read()
 NGUON2 = open(sys.argv[3], 'rb').read() if len(sys.argv) > 3 else None
+MAU_KQ = open(sys.argv[4], 'rb').read() if len(sys.argv) > 4 else None   # mẫu là workbook kết quả lần trước (skill v1.3)
 TMP = tempfile.mkdtemp(prefix='tdmtsp_')
 
 def kiem_xml(out, nguon):
@@ -158,11 +159,38 @@ ng4 = sua_nguon(them_rong)
 b4, m4 = dmts.dung_phuong(MAU, ng4)
 T('sheet phường không có tủ → tồn tại + dòng 0 tủ trong tổng hợp', any(c['loai'] == 'Sheet phường không có tủ' for c in m4['checks']) and any(t['sheet'] == '62.Rỗng(PN)' and t['so_tu'] == 0 for t in m4['tonghop']))
 
+print('6c. Theo skill v1.3')
+b6, m6 = dmts.dung_phuong(MAU, NGUON, co_gia=False)
+w6 = openpyxl.load_workbook(io.BytesIO(b6))['59.Cầu Kiệu']
+T('bỏ điền giá → không đơn giá cột S, không công thức cột T, báo cáo ghi "không điền"', w6['S8'].value is None and w6['T8'].value is None and w6['T5'].value is None
+  and w6['S3'].value == mw['S3'].value and dmts.bao_cao(m6, 'x')['Tổng hợp'].cell(5, 10).value == 'không điền')
+T('năm ghi dạng chữ "1994" ở cột ngày lắp đặt là hợp lệ, không báo', dmts.nam_lap_dat('1994') == (1994, None))
+ng5 = sua_nguon(lambda wb: (wb['59.Cầu Kiệu(PN)'].__setitem__('J7', '-'), wb['59.Cầu Kiệu(PN)'].__setitem__('D13', None)))
+b5_, m5_ = dmts.dung_phuong(MAU, ng5, sheets=['59.Cầu Kiệu(PN)'])
+lo5 = [c['loai'] for c in m5_['checks']]
+T('ô số lượng ghi "-" coi là 0, không báo; đoạn con thiếu tên đường → tồn tại', 'Số lượng dạng chữ' not in lo5 and 'Đoạn con thiếu tên đường' in lo5, lo5)
+if MAU_KQ:
+    T('mẫu là workbook kết quả lần trước (sheet nguồn + sheet biểu) → nhận kiểu "phuong"', dmts.kieu_mau(MAU_KQ) == 'phuong')
+    bk, mk = dmts.dung_phuong(MAU_KQ, NGUON); kk2 = dmts.chen(bk, NGUON, mk)
+    wk = openpyxl.load_workbook(io.BytesIO(bk))
+    T('chỉ còn sheet biểu mới, đúng 4 phường 159 tủ, theo mẫu: dòng TỔNG CỘNG không công thức T, tỉ lệ in 52%',
+      wk.sheetnames == mm['names'] and len(mk['tus']) == 159 and wk['59.Cầu Kiệu']['T46'].value is None and wk['59.Cầu Kiệu'].page_setup.scale == 52, wk.sheetnames)
+    cvk = mk['cache']['59.Cầu Kiệu']; lk = []
+    for r in range(1, ow.max_row + 1):
+        for c in range(1, 21):
+            ref = ow.cell(r, c).coordinate
+            if ref in ('T46', 'T47', 'T48') or re.match(r'T\d+$', ref) and (r - 5) % 44 >= 41: continue
+            a = cv.get(ref, ow[ref].value); b_ = cvk.get(ref, wk['59.Cầu Kiệu'][ref].value)
+            if nospace(a) != nospace(b_) and not (isinstance(a, (int, float)) and isinstance(b_, (int, float)) and abs(a - b_) < 1e-6): lk.append((ref, a, b_))
+    T('số liệu trùng bản dựng từ mẫu chốt gốc (trừ dòng TỔNG CỘNG cột T)', not lk, lk[:6])
+    wv2 = lo_tinh_lai(kk2, 'kq'); T('LibreOffice tính lại = giá trị ghi sẵn', not so_sanh_cache(wv2, mk))
+
 if NGUON2:
     print('7. Nguồn Q10/Q11 (bố cục cũ, có cột đèn Khác) với mẫu chốt')
     t0 = time.time(); b2, m2 = dmts.dung_phuong(MAU, NGUON2); k2 = dmts.chen(b2, NGUON2, m2)
     tc2 = dmts.tieu_chi(NGUON2, k2, m2)
-    T('402 tủ / 7 sheet phường, tiêu chí đạt (%.0f s)' % (time.time() - t0), len(m2['tus']) == 402 and len(m2['names']) == 7 and all(b for a, b, c in tc2), tc2)
+    T('%d tủ / %d sheet phường = đếm độc lập, tiêu chí đạt (%.0f s)' % (len(m2['tus']), len(m2['names']), time.time() - t0),
+      len(m2['tus']) == sum(t['so_tu_doc_lap'] for t in m2['tonghop']) and len(m2['names']) == 7 and all(b for a, b, c in tc2), tc2)
 
 print('\nKẾT QUẢ: %d/%d đạt' % (ok, n))
 if loi: print('LỖI:', loi)

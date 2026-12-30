@@ -41,7 +41,8 @@ def chay(k, arg_json):
             import shutil; shutil.rmtree(os.path.join(OUT, 'pdf'), ignore_errors=True)
             nguon, mau = _doc('nguon.xlsx'), _doc('mau.xlsx')
             if a.get('kieu') == 'phuong':          # mỗi phường 1 sheet theo mẫu chốt (không PDF)
-                built, meta = dmts.dung_phuong(mau, nguon, sheets=a.get('sheets') or None, gioi_han=a.get('gioi_han') or None, tien_do=_tien_do)
+                built, meta = dmts.dung_phuong(mau, nguon, sheets=a.get('sheets') or None, gioi_han=a.get('gioi_han') or None, tien_do=_tien_do,
+                                                co_gia=bool(a.get('co_gia', True)))
             else:
                 built, meta = dmts.dung(mau, nguon, co_gia=bool(a.get('co_gia', True)), sheets=a.get('sheets') or None,
                                         gioi_han=a.get('gioi_han') or None, tien_do=_tien_do)

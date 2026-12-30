@@ -99,4 +99,10 @@ Giữ nguyên bảng quy tắc trong SKILL.md: dòng 10, cột (5), dòng nhóm,
   - Chuyên gia nghiệp vụ: DUYỆT CÓ ĐIỀU KIỆN — dò 159/159 tủ, 0 lệch; sheet 59.Cầu Kiệu trùng mẫu chốt 0 ô lệch. Bắt buộc đã áp: giữ hậu tố phường trong tên sheet ("23.Công viên Gia Định - P.ĐN"); cột Phường của báo cáo ghi tên phường chuẩn ("Đức Nhuận (Công viên Gia Định)"); anh Lâm chọn để Công viên Gia Định sheet riêng. NÊN chưa làm (báo anh): dòng TỔNG CỘNG mỗi khối ra 0 do công thức của mẫu; năm lắp đặt 2025–2026 có thể là năm thay tủ.
   - QA: DUYỆT CÓ ĐIỀU KIỆN — kiểu cũ so 416 sheet với bản trước: 0 lệch. Bắt buộc đã áp: mẫu chốt 1 khối không còn lỗi (chân sheet bắt đầu từ dòng có chữ; công thức chưa tính được → báo rõ); đoạn con không tên tuyến lẫn tên đoạn → chỉ ghi lý trình (không "None"); sheet phường không có tủ → tồn tại + dòng 0 tủ.
   - Sau khi sửa: test_dmts_phuong 33/33; test_dmts 42/42; Playwright kiểu phường 20/20, kiểu tủ 21/21.
+
+## 7. Đồng bộ skill v1.3 (v3.2.1, 30/12/2026)
+- File mẫu có thể là **workbook kết quả lần trước** (sheet nguồn + sheet biểu, vd "MẪU Danh mục tài sản theo tủ điều khiển - Nguyên Giá.xlsx"): lấy sheet biểu đầu tiên (có dòng tiêu đề STT / Tên tài sản) làm mẫu, ô "Tên tuyến đường" có thể là công thức; bỏ mọi sheet khác của file mẫu. Công thức cột T, tỉ lệ in, độ rộng cột theo sheet đó (mẫu mới: dòng TỔNG CỘNG không có công thức T, in 52%).
+- Kiểu phường có ô "Điền đơn giá (S) và giá trị ước tính (T)"; bỏ chọn thì xoá đơn giá cột S và công thức cột T, báo cáo ghi "không điền".
+- Tồn tại mới "Đoạn con thiếu tên đường" (cả 2 kiểu). Không còn báo: năm ghi chữ 4 chữ số ("1994") ở cột ngày lắp đặt; ô số lượng ghi "-" (coi là 0).
+- Kiểm: nguồn Q10/Q11 VER 7 + mẫu Nguyên Giá: 404 tủ / 7 sheet, so từng ô với kết quả skill v1.3 = 0 lệch, cùng 7 tồn tại. test_dmts_phuong 40/40.
 <!-- {% endraw %} -->
